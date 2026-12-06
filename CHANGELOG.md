@@ -6,6 +6,17 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.2
+
+- "In flight": VFR or IFR switch in the radio card. By default it follows the flight prepared in Plan,
+  otherwise the aircraft type (light aircraft → VFR). It used to assume IFR when the Plan page had been
+  reloaded, which gave IFR phrases on a VFR flight.
+- VFR at a small airfield without a tower in real life: the app no longer tells you to call the centre
+  that happens to cover the area. It gives UNICOM 122.800 and mentions the centre as optional once airborne.
+- VFR in flight with only a centre online: the call is marked as optional (classes E/G), with a reminder
+  that it is required before entering controlled airspace.
+- Better station names for area control centres (Paris, Marseille, Bordeaux, Brest, Reims, London…).
+
 ## 1.1
 
 - "In flight": a new flight no longer starts in the arrival phases (taxi in, shutdown) when the page

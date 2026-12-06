@@ -361,11 +361,26 @@ function renderFly() {
 }
 
 /* ------------------------------------------------------------------ situation : qui appeler, transpondeur, phrases */
+/* Règle de vol du vol en cours : choix fait dans l'onglet En vol, sinon le dernier vol préparé dans Planifier,
+   sinon devinée d'après l'avion (petit avion de tourisme → VFR). */
+function flyRules() {
+  const man = store.get("flyRulesManual");
+  if (man === "VFR" || man === "IFR") return man;
+  if (typeof plan !== "undefined" && plan && plan.data && plan.data.rules) return plan.data.rules;
+  try {
+    const last = JSON.parse(store.get("lastPlanRules") || "null");
+    if (last && last.rules && Date.now() - (last.ts || 0) < 12 * 3600 * 1000) return last.rules;
+  } catch { /* ignore */ }
+  const t = ((cop.st && cop.st.title) || "").toLowerCase();
+  if (/cessna|\bc1[5-8]\d|skyhawk|skylane|piper|\bpa-?(18|28|32|44)|cub|robin|dr ?400|diamond|\bda ?(20|40)|cirrus|\bsr2|extra|savage|icon|zlin|kitfox|husky|vl3|bristell|aquila|tecnam|cap ?10|cap ?232|grob|socata|tb ?(10|20)|rallye|jodel/.test(t)) return "VFR";
+  return "IFR";
+}
+
 async function fetchSituation(c) {
   const p = c.p;
   if (!p || (cop.sitAt && Date.now() - cop.sitAt < 15000)) return;
   cop.sitAt = Date.now();
-  const rules = (typeof plan !== "undefined" && plan && plan.data && plan.data.rules) || "IFR";
+  const rules = flyRules();
   try {
     cop.sit = await api(`/api/flight/situation?${new URLSearchParams({ lat: p.lat, lon: p.lon, alt: Math.round(p.alt || 0), ground: !!p.on_ground,
       rules, dep: flyDep(), arr: c.dest || "", phase: c.phase })}`);
@@ -391,7 +406,7 @@ function sayNow(c) {
   const csRaw = store.get("callsign") || (c.st && c.st.position && c.st.position.atc_id) || "";
   const ci = callsignInfo(csRaw);
   const C = ci.full, Cs = ci.short;
-  const rules = (typeof plan !== "undefined" && plan && plan.data && plan.data.rules) || "IFR";
+  const rules = flyRules();
   const ifr = rules === "IFR";
   const da = cop.destApt, arrCity = da ? cityOf(da) : (c.dest || "destination");
   const near = sit && sit.airports && sit.airports.find((a) => sit.nearest && a.code === sit.nearest.code);
@@ -480,16 +495,18 @@ function radioCard(c) {
   const baroWant = c.alt > c.ta + 500 ? "STD" : wantHpa ? `QNH ${wantHpa}` : "QNH local";
   const baroAlt = c.alt > c.ta + 500 ? "1013 hPa = 29.92 inHg" : wantHpa ? `${wantHpa} hPa = ${inHg(wantHpa)} inHg` : "";
   const phrases = sayNow(c);
-  return `<h2>Radio et réglages <span class="muted">· maintenant</span></h2>
+  const R = flyRules(), manual = !!store.get("flyRulesManual");
+  return `<h2>Radio et réglages <span class="muted">· maintenant</span>
+      <span class="rules-pick" title="${manual ? "Choisi à la main" : "Choisi automatiquement (vol préparé ou type d'avion)"}">${["VFR", "IFR"].map((r) => `<button type="button" data-rules="${r}" class="${r === R ? "on" : ""}">${r}</button>`).join("")}</span></h2>
     <div class="set-grid">
-      <div class="set ${cont ? "on" : "adv"} ${f.com1 && Math.abs(parseFloat(f.com1) - parseFloat(cont ? cont.frequency : adv ? adv.frequency : "122.800")) > 0.004 ? "bad" : ""}"><span>COM 1</span><b>${esc(cont ? cont.frequency : adv ? adv.frequency : "122.800")}</b>
+      <div class="set ${cont ? "on" : "adv"} ${!sit.contact_optional && f.com1 && Math.abs(parseFloat(f.com1) - parseFloat(cont ? cont.frequency : adv ? adv.frequency : "122.800")) > 0.004 ? "bad" : ""}"><span>COM 1${sit.contact_optional ? " · facultatif" : ""}</span><b>${esc(cont ? cont.frequency : adv ? adv.frequency : "122.800")}</b>
         <small>${cont ? `${esc(cont.name)} <span class="muted">(${esc(cont.callsign)})</span>` : esc(adv ? adv.name : "UNICOM")}${f.com1 ? ` · réglée : ${esc(f.com1)}` : ""}</small></div>
       <div class="set ${c.atcSqk && f.xpdr && f.xpdr !== c.atcSqk ? "bad" : ""}"><span>Transpondeur</span><b>${esc(want || (cont ? "code ATC" : "–"))}</b>
         <small>${c.atcSqk ? "code donné par le contrôleur" : cont ? "le contrôleur te donnera un code" : "si aucun contrôleur ne t'a donné de code"} · mode ALT</small></div>
       <div class="set ${f.baro != null && baroWant.startsWith("STD") !== (Math.abs((f.baro || 0) - 1013.2) < 0.6) ? "bad" : ""}"><span>Altimètre</span><b>${esc(baroWant)}</b><small>${baroAlt ? `<b class="inhg">${esc(baroAlt)}</b>` : ""}réglé : ${esc(baro)}</small></div>
     </div>
-    <div class="set-why">${cont ? `Tu es dans la zone de <b>${esc(cont.name)}</b> (${esc(cont.callsign)}, à ${cont.distance_nm} NM).${sit.covering.length > 1 ? ` Autres positions : ${sit.covering.slice(1, 4).map((s) => `${esc(s.callsign)} ${esc(s.frequency)}`).join(", ")}.` : ""}`
-      : `${esc(adv ? adv.why : "")} ${esc(x.why || "")}`}</div>
+    <div class="set-why">${cont ? `Tu es dans la zone de <b>${esc(cont.name)}</b> (${esc(cont.callsign)}, à ${cont.distance_nm} NM).${sit.covering.length > 1 ? ` Autres positions : ${sit.covering.slice(1, 4).map((s) => `${esc(s.callsign)} ${esc(s.frequency)}`).join(", ")}.` : ""}${sit.contact_optional ? `<br>${esc(sit.optional_why || "")}` : ""}`
+      : `${esc(adv ? adv.why : "")} ${esc(x.why || "")}${sit.optional ? `<br><span class="muted">Facultatif en l'air : ${esc(sit.optional.name)} ${esc(sit.optional.frequency)}.</span>` : ""}`}</div>
     ${phrases.length ? `<div class="say-now">${phrases.map((s) => `<div class="say-item"><div class="lbl">${esc(s.when)} <span>${esc(s.station)}</span></div>
       <div class="en">${rx(s.en)} ${s.fr ? `<button class="btn mini" type="button" data-copy="${esc(plainTxt(s.en))}">Copier</button>` : ""}</div>${s.fr ? `<div class="fr">${esc(plainTxt(s.fr))}</div>` : ""}</div>`).join("")}</div>` : ""}
     <div class="muted" style="font-size:11.5px;margin-top:6px">Les mots surlignés sont des exemples à remplacer (lettre ATIS, poste…). Urgences : ${(x.emergency || []).map(([k, v]) => `<b>${k}</b> ${v}`).join(" · ")}.</div>`;
@@ -807,3 +824,12 @@ VIEW_HOOKS.fly = async () => {
 };
 VIEW_HOOKS.settings = () => ensureDiagCard();
 ensureFlyView();
+
+// choix VFR / IFR dans la carte radio
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-rules]");
+  if (!b) return;
+  store.set("flyRulesManual", b.dataset.rules);
+  cop.sitAt = 0;                        // nouvelle demande de situation avec la bonne règle
+  if (typeof renderFly === "function") renderFly();
+});

@@ -1299,6 +1299,8 @@ async function analyzeRoute(dep, arr) {
   $("#plan-results").innerHTML = '<div class="muted" style="padding:8px">Routes, relief et météo en cours d\'analyse…</div>';
   try {
     const r = await fetchPlan(dep, arr);
+    store.set("lastPlanRules", JSON.stringify({ dep, arr, rules: r.rules, ts: Date.now() }));
+    store.set("flyRulesManual", "");      // nouveau vol préparé : la règle choisie dans Planifier reprend la main
     plan = { data: r, dep, arr, choice: r.recommended_index, userRoute: false, userRw: {}, over: {}, approach: null,
       rw: { departure: r.weather.departure && r.weather.departure.recommended ? r.weather.departure.recommended.ident : "",
             arrival: r.weather.arrival && r.weather.arrival.recommended ? r.weather.arrival.recommended.ident : "" } };

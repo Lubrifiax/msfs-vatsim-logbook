@@ -29,7 +29,10 @@ RADIO_NAMES = {"LFPG": "De Gaulle", "LFPO": "Orly", "LFPB": "Le Bourget", "LFLL"
                "LFMT": "Montpellier", "LFKJ": "Ajaccio", "LFKB": "Bastia", "LFRB": "Brest", "LFQQ": "Lille", "LFMD": "Cannes",
                "EGLL": "Heathrow", "EGKK": "Gatwick", "EGSS": "Stansted", "EHAM": "Schiphol", "EBBR": "Brussels", "LSGG": "Geneva",
                "LSZH": "Zurich", "LEBL": "Barcelona", "LEMD": "Madrid", "LIRF": "Roma", "LIMC": "Malpensa", "EDDM": "Munich",
-               "KJFK": "Kennedy", "KLAX": "Los Angeles", "KSFO": "San Francisco"}
+               "KJFK": "Kennedy", "KLAX": "Los Angeles", "KSFO": "San Francisco",
+               "LFFF": "Paris", "LFMM": "Marseille", "LFBB": "Bordeaux", "LFRR": "Brest", "LFEE": "Reims", "EGTT": "London",
+               "EDGG": "Langen", "EDWW": "Bremen", "EDMM": "Munich", "LECM": "Madrid", "LECB": "Barcelona", "LIMM": "Milano",
+               "LIRR": "Roma", "LSAS": "Swiss", "EBBU": "Brussels", "EHAA": "Amsterdam"}
 NAME_EN = {"DEL": "Delivery", "GND": "Ground", "TWR": "Tower", "APP": "Approach", "CTR": "Control", "FSS": "Radio"}
 
 
@@ -75,6 +78,11 @@ def _nearest_field(lat, lon, max_nm):
         if d < best_d:
             best, best_d = a, d
     return best
+
+
+def _has_tower(apt):
+    """Terrain contrôlé dans la réalité : OurAirports lui connaît une fréquence de tour, de sol ou de délivrance."""
+    return any((f.get("type") or "")[:3] in ("TWR", "GND", "DEL", "CLD", "TOW") for f in apt.get("freqs") or [])
 
 
 def _ctaf(apt):
@@ -134,9 +142,28 @@ async def situation(lat, lon, alt_ft, on_ground, rules="IFR", dep="", arr="", ph
             out["contact"] = cov[0]
     except Exception as e:                      # flux VATSIM indisponible
         out["errors"].append(f"VATSIM : {e}")
+    # VFR : un centre ou une approche ne gère pas un petit terrain sans tour, et en l'air hors espace
+    # contrôlé, l'appeler est facultatif. Le contrôleur reste affiché, mais comme un choix.
+    out["controlled_field"] = _has_tower(near) if near else False
+    unicom_why = None
+    top = out["contact"]
+    if top and rules == "VFR" and top["type"] in ("CTR", "FSS", "APP"):
+        agl = alt_ft - ((near or {}).get("elev") or 0)
+        at_field = near and near_d <= 6 and (on_ground or agl < 2500)
+        if at_field and not out["controlled_field"]:
+            out["optional"], out["contact"] = top, None
+            unicom_why = (f"{near['code']} n'a pas de tour dans la réalité : {top['name']} ne gère pas ce terrain. "
+                          f"Annonce-toi sur UNICOM 122.800 pour le roulage, le décollage et le tour de piste. "
+                          f"Une fois en l'air, appeler {top['name']} est facultatif en VFR, sauf pour entrer dans un espace contrôlé.")
+        elif not on_ground and top["type"] in ("CTR", "FSS"):
+            out["contact_optional"] = True
+            out["optional_why"] = ("En VFR, contacter le centre est facultatif en espace non contrôlé (classes E et G) : "
+                                   "utile pour un suivi radar ou des informations de trafic. Il faut l'appeler et attendre "
+                                   "son accord avant d'entrer dans un espace contrôlé (classes B, C, D).")
     # sans contrôleur : UNICOM 122.800, ou CTAF du terrain en Amérique du Nord et aux Caraïbes
     if not out["contact"]:
-        adv = {"frequency": "122.800", "name": "UNICOM", "why": "Personne ne contrôle ta zone : écoute et annonce-toi sur UNICOM 122.800 (règle VATSIM)."}
+        adv = {"frequency": "122.800", "name": "UNICOM",
+               "why": unicom_why or "Personne ne contrôle ta zone : écoute et annonce-toi sur UNICOM 122.800 (règle VATSIM)."}
         if near and country in CTAF_COUNTRIES:
             big = near["type"] == "large_airport"
             if near_d <= (20 if big else 15) and alt_ft - (near.get("elev") or 0) <= (10000 if big else 5000):

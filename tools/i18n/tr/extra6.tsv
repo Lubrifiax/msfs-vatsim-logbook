@@ -86,3 +86,9 @@ Mise à jour	Update
 Version {0} : à jour.	Version {0}: up to date.
 Version {0} disponible (tu as la {1}).	Version {0} available (you have {1}).
 Dans le dossier du carnet : git pull, puis docker compose up -d --build.	In the logbook folder: git pull, then docker compose up -d --build.
+facultatif	optional
+Facultatif en l'air : {0} {1}.	Optional once airborne: {0} {1}.
+Choisi à la main	Chosen by hand
+Choisi automatiquement (vol préparé ou type d'avion)	Chosen automatically (prepared flight or aircraft type)
+{0} n'a pas de tour dans la réalité : {1} ne gère pas ce terrain. Annonce-toi sur UNICOM 122.800 pour le roulage, le décollage et le tour de piste. Une fois en l'air, appeler {2} est facultatif en VFR, sauf pour entrer dans un espace contrôlé.	{0} has no tower in real life: {1} does not handle this airfield. Self-announce on UNICOM 122.800 for taxi, takeoff and the traffic pattern. Once airborne, calling {2} is optional in VFR, except to enter controlled airspace.
+En VFR, contacter le centre est facultatif en espace non contrôlé (classes E et G) : utile pour un suivi radar ou des informations de trafic. Il faut l'appeler et attendre son accord avant d'entrer dans un espace contrôlé (classes B, C, D).	In VFR, calling the centre is optional in uncontrolled airspace (classes E and G): useful for radar service or traffic information. You must call it and wait for its clearance before entering controlled airspace (classes B, C, D).
