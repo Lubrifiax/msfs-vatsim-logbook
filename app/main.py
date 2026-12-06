@@ -19,7 +19,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import aircraft, airports, copilot, db, flights, fpl, situation, navdb, navplan, planner, sim, sync, terrain, vatsim, weather
 
-VERSION = "12.3"
+VERSION = "12.4"
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 STATIC = os.path.join(os.path.dirname(__file__), "static")
 BRIDGE = os.path.join(os.path.dirname(os.path.dirname(__file__)), "bridge", "msfs_bridge.py")

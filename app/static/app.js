@@ -1089,6 +1089,8 @@ function verticalBlock(v, arrCode) {
       <b>Montée : ${fmtNum(c.vs_fpm)} ft/min</b> jusqu'à ${fl(v.alt_ft)}${v.level_off ? "" : " (trajet trop court pour un palier plus haut)"}
       <small>Pente ${fmtNum(c.gradient_ft_nm)} ft par NM (${String(c.angle_deg).replace(".", DEC)}°) à environ ${c.gs_kt} kt sol.
         Début de croisière (T/C) à <b>${fmtNum(Math.round(v.toc.dist_nm))} NM</b> du départ, environ ${minTxt(v.toc.time_min)} après le décollage.</small></div></div>
+    ${v.level_off ? `<div class="vrow cruise"><span class="vic">→</span><div>
+      <b>Croisière : ${fmtNum(Math.max(0, Math.round(v.tod.dist_nm - v.toc.dist_nm)))} NM</b> en palier à ${fl(v.alt_ft)}, environ ${minTxt(Math.max(0, v.tod.time_min - v.toc.time_min))}</div></div>` : ""}
     <div class="vrow desc"><span class="vic">↘</span><div>
       <b>Descente : ${fmtNum(d.vs_fpm)} ft/min</b>, à commencer à ${fmtNum(Math.round(v.tod.to_arr_nm))} NM de ${esc(arrCode)}
       <small>Début de descente (T/D) environ ${minTxt(v.tod.time_min)} après le décollage. Pente ${fmtNum(d.gradient_ft_nm)} ft par NM (${String(d.angle_deg).replace(".", DEC)}°), soit 1 000 ft tous les ${String(d.nm_per_1000).replace(".", DEC)} NM.

@@ -687,6 +687,7 @@ nav button { white-space: nowrap; }
 .vrow.desc { border-left-color: var(--amber); }
 .vrow .vic { font-size: 20px; line-height: 1; color: var(--cyan); }
 .vrow.desc .vic { color: var(--amber); }
+.vrow.cruise { border-left-color: var(--green); } .vrow.cruise .vic { color: var(--green); }
 .vrow b { font-size: 14px; }
 .vrow small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.45; margin-top: 2px; }
 .vrow small b { color: var(--text); font-size: 12.5px; }

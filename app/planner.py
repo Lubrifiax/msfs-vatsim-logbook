@@ -15,7 +15,7 @@ def estimate_block_min(dist, spec):
 
 def rough_altitude(dist, spec):
     """Altitude indicative avant analyse du relief."""
-    by_distance = dist * (126 if spec["cat"] in ("ligne", "affaires", "militaire") else 100)
+    by_distance = dist * (90 if spec["cat"] in ("ligne", "affaires", "militaire") else 70)   # garde un palier de croisière
     alt = min(spec["cruise_ft"], spec["ceiling_ft"], max(by_distance, 3000))
     return int(round(alt / 1000) * 1000)
 

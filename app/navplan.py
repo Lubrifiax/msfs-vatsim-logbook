@@ -19,6 +19,12 @@ GRADIENTS = {
 
 
 # ---------------------------------------------------------------- géodésie
+def _fl(ft):
+    """FL350 au-dessus de 18 000 ft, sinon une altitude en pieds."""
+    ft = int(ft)
+    return f"FL{round(ft / 100):03d}" if ft >= 18000 else f"{ft:,} ft".replace(",", "\u202f")
+
+
 def bearing(lat1, lon1, lat2, lon2):
     p1, p2, dl = math.radians(lat1), math.radians(lat2), math.radians(lon2 - lon1)
     y = math.sin(dl) * math.cos(p2)
@@ -172,7 +178,8 @@ async def analyse(dep, arr, spec, waypoints=None, planned_alts=None, cruise_alt=
         alt_plan = max(planned_alts)
         rule = "Altitudes du plan SimBrief"
     else:
-        by_distance = 0.8 * total / (1 / climb + 1 / desc) + min(dep_el, arr_el)
+        # montée + descente sur au plus 55 % du trajet : il reste un vrai palier de croisière, même sur un vol court
+        by_distance = 0.55 * total / (1 / climb + 1 / desc) + min(dep_el, arr_el)
         desired = min(spec["cruise_ft"], spec["ceiling_ft"], by_distance)
         if cruise_alt:
             desired = cruise_alt
@@ -200,6 +207,16 @@ async def analyse(dep, arr, spec, waypoints=None, planned_alts=None, cruise_alt=
     prof_p = [round(planned_at(d)) for d in prof_d]
     vertical = _vertical(pts, cum, total, alt_plan, dep_el, arr_el, climb, desc, spec,
                          prof_d if planned_alts else None, prof_p if planned_alts else None)
+    cruise_nm = vertical["tod"]["dist_nm"] - vertical["toc"]["dist_nm"]
+    if total > 25 and cruise_nm < max(0.15 * total, 8):
+        if planned_alts:
+            fit = semicircular(max(0.55 * total / (1 / climb + 1 / desc) + min(dep_el, arr_el), msa), course, ifr)
+            warnings.append(f"Le plan SimBrief monte à {_fl(alt_plan)} : sur {round(total)} NM, il ne reste que "
+                            f"{max(0, round(cruise_nm))} NM de croisière, la descente suit presque aussitôt la montée. "
+                            f"Pour un vrai palier, demande plutôt {_fl(fit)} dans SimBrief (champ « Cruise altitude »).")
+        elif cruise_alt:
+            warnings.append(f"À {_fl(alt_plan)}, il ne reste que {max(0, round(cruise_nm))} NM de croisière sur ce trajet : "
+                            f"choisis une altitude plus basse pour avoir un vrai palier.")
     conflicts = []
     for d, t, p in zip(prof_d, prof_t, prof_p):
         if 8 < d < total - 12 and p < t + 500:
