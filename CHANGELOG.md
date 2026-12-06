@@ -6,20 +6,18 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
-## 12.5
+## 1.0
 
-- The version number now comes from the `VERSION` file, the same one as on GitHub.
-- Settings: version line with links to the release notes, this changelog and a pre-filled bug report.
-- "Check my setup" tells you when a newer version is available on GitHub.
+First public release.
 
-## 12.4
-
-- Short flights keep a real cruise segment: the recommended altitude now leaves at least 45 % of the
-  route in level flight (e.g. 120 NM in an A320: 12,000 ft instead of about FL170).
-- Planning: new "Cruise: X NM level at …, about Y min" line between climb and descent.
-- Warning when a SimBrief plan climbs too high for the distance, with the altitude to ask for instead.
-
-## 12.3
-
-First public release: SimBrief and VATSIM import, Flight Simulator bridge, flight planning,
-"In flight" view, ATC transcription, radio training, English and French interface.
+- **Logbook**: automatic import of SimBrief plans and VATSIM history, offline flights recorded by the
+  Flight Simulator bridge, world map with real tracks, statistics, records, badges, landing score.
+- **Flight planning**: destination suggestions suited to the aircraft, live weather, recommended runway,
+  terrain check, top of climb / top of descent with a real cruise segment even on short flights,
+  SIDs/STARs/approaches from MSFS, airway routing, ICAO flight plan for VATSIM, "Where to fly now?".
+- **In flight**: phase detection, checklists, reminders, terrain map with runway warnings, frequency,
+  transponder code and phrase to say, UNICOM when nobody controls the area.
+- **Radio**: live ATC transcription with Whisper (vPilot sound only), explanations and readbacks,
+  radio training, radio sheet.
+- **Gaming PC program**: one-click download from the logbook, English or French, no administrator rights.
+- English and French interface, automatic daily backups, version check against GitHub.
