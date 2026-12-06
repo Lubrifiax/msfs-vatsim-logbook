@@ -78,3 +78,11 @@ Croisière : {0} NM	Cruise: {0} NM
 en palier à {0}, environ {1}	level at {0}, about {1}
 Le plan SimBrief monte à {0} : sur {1} NM, il ne reste que {2} NM de croisière, la descente suit presque aussitôt la montée. Pour un vrai palier, demande plutôt {3} dans SimBrief (champ « Cruise altitude »).	The SimBrief plan climbs to {0}: over {1} NM, only {2} NM of cruise are left, so the descent starts almost right after the climb. For a real cruise, ask for {3} in SimBrief instead (“Cruise altitude” field).
 À {0}, il ne reste que {1} NM de croisière sur ce trajet : choisis une altitude plus basse pour avoir un vrai palier.	At {0}, only {1} NM of cruise are left on this route: pick a lower altitude to get a real cruise.
+Version	Version
+Notes de version	Release notes
+Historique	Changelog
+Signaler un problème	Report a problem
+Mise à jour	Update
+Version {0} : à jour.	Version {0}: up to date.
+Version {0} disponible (tu as la {1}).	Version {0} available (you have {1}).
+Dans le dossier du carnet : git pull, puis docker compose up -d --build.	In the logbook folder: git pull, then docker compose up -d --build.

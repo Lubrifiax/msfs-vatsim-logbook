@@ -19,7 +19,19 @@ from fastapi.staticfiles import StaticFiles
 
 from . import aircraft, airports, copilot, db, flights, fpl, situation, navdb, navplan, planner, sim, sync, terrain, vatsim, weather
 
-VERSION = "12.4"
+def _read_version():
+    """Numéro de version : fichier VERSION à la racine du dépôt (le même que le tag vX.Y sur GitHub)."""
+    for path in (os.path.join(os.path.dirname(os.path.dirname(__file__)), "VERSION"), "/srv/VERSION"):
+        try:
+            with open(path, encoding="utf-8") as f:
+                return f.read().strip()
+        except OSError:
+            pass
+    return "dev"
+
+
+VERSION = _read_version()
+REPO = "Lubrifiax/msfs-vatsim-logbook"
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 STATIC = os.path.join(os.path.dirname(__file__), "static")
 BRIDGE = os.path.join(os.path.dirname(os.path.dirname(__file__)), "bridge", "msfs_bridge.py")
@@ -85,7 +97,7 @@ def status():
                       " (SELECT COUNT(*) FROM live_sessions) tracks, (SELECT COUNT(*) FROM track_points) points")[0]
     counts.update(db.query("SELECT (SELECT COUNT(*) FROM sim_sessions WHERE takeoff_ts IS NOT NULL) sim_flights,"
                            " (SELECT COUNT(*) FROM sim_points) sim_points")[0])
-    return {**sync.STATUS, "sim": sim.status(), "airports": airports.STATE, "counts": counts, "nav": navdb.status(), "version": VERSION}
+    return {**sync.STATUS, "sim": sim.status(), "airports": airports.STATE, "counts": counts, "nav": navdb.status(), "version": VERSION, "repo": REPO}
 
 
 @app.post("/api/sync/{what}")

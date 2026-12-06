@@ -712,11 +712,31 @@ function ensureDiagCard() {
     <h3 style="margin:18px 0 6px">Sauvegardes</h3>
     <p class="muted" style="margin:0 0 8px;font-size:13px">Une copie de la base est faite chaque jour dans le dossier <span class="mono">data/sauvegardes</span> (les 14 dernières sont gardées).</p>
     <div id="diag-bk"></div>
-    <button class="btn" type="button" id="bk-now">Sauvegarder maintenant</button>`;
+    <button class="btn" type="button" id="bk-now">Sauvegarder maintenant</button>
+    <h3 style="margin:18px 0 6px">Version</h3>
+    <div id="diag-ver" class="ver-line muted">–</div>`;
   view.appendChild(card);
+  showVersionLine();
   $("#diag-run").onclick = runDiag;
   $("#bk-now").onclick = async () => { try { const r = await api("/api/backups", { method: "POST" }); toast(`Sauvegarde ${r.name} faite.`); } catch (e) { toast(e.message); } loadDiagSide(); };
   loadDiagSide();
+}
+
+/* version installée, liée au tag du même nom sur GitHub, et signalement de bug pré-rempli */
+async function showVersionLine() {
+  const el = $("#diag-ver");
+  if (!el) return;
+  let st;
+  try { st = await api("/api/status"); } catch { return; }
+  const repo = st.repo || "Lubrifiax/msfs-vatsim-logbook";
+  const v = st.version || "?";
+  const body = window.LANG === "en"
+    ? `Version: ${v}\nBrowser: ${navigator.userAgent}\nLanguage: en\n\nWhat happens:\n\nWhat I expected:\n\nSteps to reproduce:\n`
+    : `Version : ${v}\nNavigateur : ${navigator.userAgent}\nLangue : fr\n\nCe qui se passe :\n\nCe que j'attendais :\n\nÉtapes pour reproduire :\n`;
+  el.innerHTML = `<b class="mono">v${esc(v)}</b>
+    · <a href="https://github.com/${repo}/releases/tag/v${encodeURIComponent(v)}" target="_blank" rel="noopener">Notes de version</a>
+    · <a href="https://github.com/${repo}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Historique</a>
+    · <a href="https://github.com/${repo}/issues/new?body=${encodeURIComponent(body)}" target="_blank" rel="noopener">Signaler un problème</a>`;
 }
 
 async function loadDiagSide() {

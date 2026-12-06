@@ -10,6 +10,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY bridge ./bridge
+COPY VERSION ./VERSION
 
 VOLUME ["/data"]
 EXPOSE 8080

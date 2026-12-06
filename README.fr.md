@@ -289,7 +289,7 @@ git pull
 docker compose up -d --build
 ```
 
-Tes données (`./data`) ne sont pas touchées. Sans git : télécharge le nouveau zip, remplace les fichiers (sauf `data`) et relance la même commande.
+Tes données (`./data`) ne sont pas touchées. Chaque version est un tag sur GitHub (`v12.5`…), détaillé dans le [CHANGELOG](CHANGELOG.md). La version installée s'affiche dans **Réglages › Vérifier ma configuration**, qui signale aussi quand une nouvelle version est sortie : indique-la si tu [signales un problème](https://github.com/Lubrifiax/msfs-vatsim-logbook/issues). Sans git : télécharge le nouveau zip, remplace les fichiers (sauf `data`) et relance la même commande.
 
 ## Ajouter la tuile à Homepage
 
