@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carnet de vol</title>
+<script src="/static/i18n.js"></script>
+<script src="/static/i18n-en.js"></script>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0a1020">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Carnet de vol">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23f5b041' d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/></svg>">
+<link rel="stylesheet" href="/static/vendor/leaflet.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+    <span>Carnet de vol</span>
+  </div>
+  <nav>
+    <button data-view="map" class="active">Carte</button>
+    <button data-view="log">Journal</button>
+    <button data-view="stats">Statistiques</button>
+    <button data-view="plan">Planifier</button>
+    <button data-view="fly">En vol</button>
+    <button data-view="learn">Apprendre</button>
+    <button data-view="settings">Réglages</button>
+  </nav>
+  <div class="pills">
+    <div class="live-pill sim" id="sim-pill" title="Position Flight Simulator" hidden><span class="dot"></span><span class="txt" id="sim-txt">MSFS</span></div>
+    <div class="live-pill" id="live-pill" title="Suivi en direct VATSIM"><span class="dot"></span><span class="txt" id="live-txt">Hors ligne</span></div>
+    <button class="live-pill dl-pill" id="dl-pont" type="button" title="Télécharger le programme pour le PC de jeu"><span class="ico">⬇</span><span class="txt">Programme PC</span></button>
+    <button class="live-pill atc" id="atc-pill" type="button" title="Écoute ATC"><span class="dot"></span>🎧<span class="txt">ATC</span><span class="badge" id="atc-badge" hidden>0</span></button>
+    <div class="lang-pick" data-notr>
+      <button type="button" id="lang-btn" class="lang-btn" aria-haspopup="true" aria-expanded="false" title="Langue / Language"><span class="cur" id="lang-cur"><svg viewBox="0 0 3 2" class="flag"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#CE1126"/></svg></span><span class="caret">▾</span></button>
+      <div class="lang-menu" id="lang-menu" hidden>
+        <button type="button" data-setlang="fr"><svg viewBox="0 0 3 2" class="flag"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#CE1126"/></svg><span>Français</span></button>
+        <button type="button" data-setlang="en"><svg viewBox="0 0 60 30" class="flag"><clipPath id="gbs1"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="gbt1"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#gbs1)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#gbt1)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg><span>English</span></button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- CARTE -->
+  <section class="view active" id="view-map">
+    <div id="map"></div>
+    <div class="map-card">
+      <h3>Tous mes vols</h3>
+      <div class="map-kpis">
+        <div><b id="mk-flights">–</b><span>vols</span></div>
+        <div><b id="mk-hours">–</b><span>heures</span></div>
+        <div><b id="mk-dist">–</b><span>milles nautiques</span></div>
+        <div><b id="mk-airports">–</b><span>aéroports</span></div>
+      </div>
+      <select id="map-year"><option value="">Toutes les années</option></select>
+    </div>
+    <div class="live-card" id="live-card" hidden></div>
+    <div class="legend">
+      <div><i style="border-color:var(--cyan)"></i>Trajectoire enregistrée</div>
+      <div><i style="border-color:var(--amber)"></i>Route prévue (SimBrief) ou directe</div>
+      <div><i style="border-color:var(--violet)"></i>Volé hors ligne</div>
+      <div><i style="border-color:#f472b6"></i>Vol en cours</div>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="view" id="view-log">
+    <div class="wrap">
+      <div class="toolbar">
+        <input type="search" id="log-search" placeholder="Rechercher : LFPG, B738, AFR, Nice…">
+        <select id="log-year"><option value="">Toutes les années</option></select>
+        <label><input type="checkbox" id="log-planned"> Plans non volés</label>
+        <label><input type="checkbox" id="log-hidden"> Vols masqués</label>
+        <a class="btn" href="/api/export.csv">Exporter CSV</a>
+      </div>
+      <div class="count-line" id="log-count"></div>
+      <div id="log-table"></div>
+    </div>
+  </section>
+
+  <!-- STATISTIQUES -->
+  <section class="view" id="view-stats">
+    <div class="wrap">
+      <div class="toolbar">
+        <select id="stats-year"><option value="">Depuis le début</option></select>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="card"><h2>Activité par mois</h2><div class="chart-box"><canvas id="ch-monthly"></canvas></div></div>
+        <div class="card"><h2>Avions les plus pilotés</h2><ul class="rank" id="rk-aircraft"></ul></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>Aéroports les plus fréquentés</h2><ul class="rank" id="rk-airports"></ul></div>
+        <div class="card"><h2>Compagnies</h2><ul class="rank" id="rk-airlines"></ul><h2 style="margin-top:22px">Routes favorites</h2><ul class="rank wide" id="rk-routes"></ul></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>Jour de la semaine</h2><div class="chart-box" style="height:200px"><canvas id="ch-weekday"></canvas></div></div>
+        <div class="card"><h2>Heure de départ (UTC)</h2><div class="chart-box" style="height:200px"><canvas id="ch-hour"></canvas></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>Records</h2><div class="records" id="records"></div></div>
+        <div class="card"><h2>Pays visités</h2><div class="flags" id="countries"></div></div>
+      </div>
+      <div class="card"><h2>Badges</h2><div class="badges" id="badges"></div></div>
+    </div>
+  </section>
+
+
+  <!-- PLANIFIER -->
+  <section class="view" id="view-plan">
+    <div class="plan-layout">
+      <div class="plan-side">
+        <div class="card">
+          <h2>Trouver mon prochain vol</h2>
+          <form id="plan-form" autocomplete="off">
+            <div class="field"><label>Départ</label>
+              <input type="text" name="dep" id="plan-dep" maxlength="8" placeholder="Code, ex. LFPG ou 8S0" class="mono up" required>
+              <div class="chips" id="dep-chips"></div>
+            </div>
+            <div class="field"><label for="ac-search">Avion</label>
+              <div class="combo">
+                <input type="text" id="ac-search" placeholder="Tape un nom ou un code : A320, Cessna, PC-12…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ac-list">
+                <input type="hidden" name="aircraft" id="plan-ac">
+                <div class="combo-list" id="ac-list" role="listbox" hidden></div>
+              </div>
+              <div class="ac-info" id="ac-info"></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>Compagnie <span class="muted">(facultatif)</span></label><input type="text" name="airline" maxlength="3" class="mono up" placeholder="AFR"></div>
+              <div class="field"><label>Règles de vol</label><select name="rules">
+                <option value="">Selon l'avion</option><option value="IFR">IFR</option><option value="VFR">VFR</option></select></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>Départ prévu</label><select name="depart_in">
+                <option value="0">Maintenant</option><option value="30">Dans 30 min</option><option value="60">Dans 1 h</option>
+                <option value="120">Dans 2 h</option><option value="240">Dans 4 h</option></select></div>
+            </div>
+            <div class="field"><label>Durée du vol</label>
+              <div class="chips" id="dur-chips">
+                <button type="button" data-d="0.5,1.5">Court · &lt; 1 h 30</button>
+                <button type="button" data-d="1.5,3" class="on">Moyen · 1 h 30 à 3 h</button>
+                <button type="button" data-d="3,7">Long · 3 à 7 h</button>
+                <button type="button" data-d="7,16">Très long · 7 h +</button>
+              </div>
+              <div class="row" style="margin-top:8px">
+                <input type="number" name="min_h" step="0.25" min="0.25" value="1.5" title="minimum (h)">
+                <input type="number" name="max_h" step="0.25" min="0.5" value="3" title="maximum (h)">
+              </div>
+            </div>
+            <div class="row">
+              <div class="field"><label>Aéroports</label><select name="size">
+                <option value="auto">Selon l'avion</option><option value="large">Grands seulement</option>
+                <option value="medium">Grands et moyens</option><option value="small">Tous, même les aérodromes</option></select></div>
+              <div class="field"><label>Continent</label><select name="continent">
+                <option value="">Tous</option><option value="EU">Europe</option><option value="AF">Afrique</option>
+                <option value="AS">Asie</option><option value="NA">Amérique du Nord</option><option value="SA">Amérique du Sud</option>
+                <option value="OC">Océanie</option></select></div>
+            </div>
+            <div class="checks">
+              <label><input type="checkbox" name="new_airport"> Aéroports jamais visités</label>
+              <label><input type="checkbox" name="new_country"> Pays jamais visités</label>
+              <label><input type="checkbox" name="same_country"> Rester dans le même pays</label>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn primary" type="submit" style="flex:1">Proposer des vols</button>
+              <button class="btn" type="button" id="plan-reroll" title="Autres propositions">↻ Relancer</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Ou un trajet précis</h2>
+          <p class="muted" style="margin:-6px 0 10px;font-size:12px">Routes possibles, relief, météo réelle, pistes et approche conseillées pour l'avion choisi au-dessus.</p>
+          <form id="route-form" class="row" autocomplete="off">
+            <input type="text" name="dep" maxlength="8" placeholder="Départ" class="mono up" required style="flex:1;min-width:0">
+            <input type="text" name="arr" maxlength="8" placeholder="Arrivée" class="mono up" required style="flex:1;min-width:0">
+            <button class="btn primary" type="submit">Analyser</button>
+          </form>
+          <button class="btn" id="ofp-latest" style="width:100%;margin-top:10px">Vérifier mon dernier plan SimBrief</button>
+        </div>
+        <div id="plan-results"></div>
+      </div>
+      <div class="plan-map-wrap"><div id="plan-map"></div></div>
+    </div>
+  </section>
+
+  <!-- RÉGLAGES -->
+  <section class="view" id="view-settings">
+    <div class="wrap settings">
+      <div class="set-col" id="set-col-a">
+        <div class="card">
+          <h2>Comptes</h2>
+          <form id="settings-form" autocomplete="off">
+            <div class="row">
+              <div class="field"><label>Alias Navigraph</label><input type="text" name="simbrief_username" placeholder="ex. MonAlias">
+                <small>Visible sur ta page de profil Navigraph.</small></div>
+              <div class="field"><label>ou Pilot ID SimBrief</label><input type="text" name="simbrief_userid" placeholder="ex. 123456">
+                <small>Prioritaire s'il est rempli.</small></div>
+            </div>
+            <div class="field"><label>CID VATSIM</label><input type="text" name="vatsim_cid" placeholder="ex. 1234567"></div>
+            <div class="field"><label>Clé d'API VATSIM (facultative)</label><input type="password" name="vatsim_api_key" placeholder="Laisser vide si l'historique fonctionne sans">
+              <small id="apikey-hint">Seulement si VATSIM refuse l'accès à l'historique.</small></div>
+            <div class="row">
+              <div class="field"><label>SimBrief : toutes les</label><input type="number" min="1" name="simbrief_interval_min"><small>minutes</small></div>
+              <div class="field"><label>Historique VATSIM : toutes les</label><input type="number" min="5" name="vatsim_interval_min"><small>minutes</small></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>Ignorer les connexions de moins de</label><input type="number" min="0" name="min_session_min"><small>minutes</small></div>
+              <div class="field"><label>Suivi en direct</label><select name="live_tracking"><option value="1">Activé</option><option value="0">Désactivé</option></select>
+                <small>Enregistre ta trajectoire quand tu voles sur VATSIM.</small></div>
+            </div>
+            <button class="btn primary" type="submit">Enregistrer</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Importer des plans SimBrief</h2>
+          <div class="drop" id="drop">Glisse ici tes OFP SimBrief (.xml, .json ou .zip)<br><small>ou clique pour choisir des fichiers</small></div>
+          <input type="file" id="file-input" multiple accept=".xml,.json,.zip" hidden>
+          <div class="import-results" id="import-results"></div>
+        </div>
+      </div>
+      <div class="set-col" id="set-col-b">
+        <div class="card">
+          <h2>Synchronisation</h2>
+          <div id="sync-list"></div>
+        </div>
+      </div>
+      <div class="set-col set-col-pc" id="set-col-c">
+        <div class="card">
+          <h2>Pont Flight Simulator</h2>
+          <p class="muted" style="margin-top:0">Un petit programme à lancer sur le PC où tourne MSFS 2020 ou 2024 envoie au carnet la position de l'avion, la météo du simulateur et les procédures (SID, STAR, approches) des aéroports que tu planifies.</p>
+          <ol class="steps">
+            <li>Sur le PC du simulateur, télécharge <a href="/api/bridge/pont.zip" download id="pont-link">pont-carnet-de-vol.zip</a><span id="pont-alt"></span> et décompresse-le (les lanceurs sont déjà réglés sur <span class="mono" id="bridge-url"></span>).</li>
+            <li>Double-clique sur <b>lancer_pont.bat</b> avant ou pendant ton vol. La première fois, il vérifie Python (et l'installe s'il manque), puis installe ce qu'il faut pour ton compte Windows, sans demander de droits administrateur. Chaque étape s'affiche avec sa barre de progression.</li>
+            <li>Pour essayer sans le simulateur : <b>lancer_pont_demo.bat</b> fait un vol Paris → Nice accéléré, à suivre dans l'onglet « En vol ».</li>
+            <li>Facultatif : avec <a href="https://albar965.github.io/littlenavmap.html" target="_blank" rel="noopener">Little Navmap</a> et sa base MSFS 2024 chargée, le pont envoie aussi les SID, STAR, approches et airways sans que le jeu soit lancé. Sans Little Navmap, il les lit dans MSFS quand le jeu tourne.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h2>🎧 Écoute ATC (transcription des contrôleurs)</h2>
+          <ol class="steps">
+            <li>Dans le même dossier, double-clique sur <b>ecouter_atc.bat</b>. La première fois, il installe Whisper et télécharge le modèle de reconnaissance (environ 500 Mo), puis tout fonctionne sans Internet.</li>
+            <li>Il n'écoute que le son de vPilot (ou xPilot, swift) : les moteurs du simulateur, la musique ou Discord sont ignorés. Il envoie le texte ici : ouvre le bouton <b>🎧 ATC</b> en haut, sur ta tablette ou ton téléphone pendant le vol.</li>
+            <li>Cette capture par logiciel demande Windows 10 version 2004 ou plus récent ; sinon, il écoute tout le son du PC. Pour un autre logiciel : <span class="mono">ecouter_atc.bat --appli NomDuLogiciel.exe</span>. Pour essayer sans voler : <b>ecouter_atc_demo.bat</b>.</li>
+          </ol>
+          <p class="muted" style="font-size:12px">Rien n'est émis sur VATSIM : la transcription sert seulement à t'aider à comprendre. C'est toi qui réponds au micro.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="apt-modal" id="apt-modal" hidden>
+  <div class="apt-box" role="dialog" aria-label="Aéroport">
+    <div class="apt-map-wrap"><div id="apt-map"></div><div class="apt-legend" id="apt-legend"></div></div>
+    <aside class="apt-side" id="apt-side"></aside>
+    <button class="apt-close" id="apt-close" aria-label="Fermer">×</button>
+  </div>
+</div>
+<div class="apt-modal" id="radio-modal" hidden>
+  <div class="radio-box" role="dialog" aria-label="Fiche radio">
+    <button class="apt-close" id="radio-close" aria-label="Fermer">×</button>
+    <div id="radio-body"></div>
+  </div>
+</div>
+<aside class="atc-panel" id="atc-panel" hidden aria-label="Écoute ATC"></aside>
+<div class="drawer-bg" id="drawer-bg"></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="toast" id="toast"></div>
+
+<script src="/static/vendor/leaflet.js"></script>
+<script src="/static/vendor/topojson-client.min.js"></script>
+<script src="/static/vendor/chart.umd.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/radio.js"></script>
+<script src="/static/listen.js"></script>
+<script src="/static/copilot.js"></script>
+<script src="/static/learn.js"></script>
+<script src="/static/fplan.js"></script>
+<script>if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => {});</script>
+</body>
+</html>

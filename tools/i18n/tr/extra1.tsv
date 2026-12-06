@@ -1,0 +1,58 @@
+# fr<TAB>en ; les {n} sont des valeurs ; un modèle identique sert à traduire les morceaux
+. La première fois, il installe Whisper et télécharge le modèle de reconnaissance (environ 500 Mo), puis tout fonctionne sans Internet.	. The first time, it installs Whisper and downloads the recognition model (about 500 MB), then everything works offline.
+. Pour essayer sans voler :	. To try without flying:
+Plus long vol en distance · {0}	Longest flight by distance · {0}
+Plus long vol en durée · {0}	Longest flight by duration · {0}
+Plus court saut · {0}	Shortest hop · {0}
+Cent heures	A hundred hours
+Mille heures	A thousand hours
+Dix heures	Ten hours
+Little Navmap (données MSFS)	Little Navmap (MSFS data)
+MSFS (SimConnect)	MSFS (SimConnect)
+source : {0}	source: {0}
+· {0}	· {0}
+{0} · {1}	{0} · {1}
+{0}, {1}	{0}, {1}
+{0} : {1}	{0}: {1}
+{0} (via {1})	{0} (via {1})
+{0} ({1})	{0} ({1})
+vers	to
+Vent	Wind
+Mes derniers atterrissages	My latest landings
+Après mise en route	After start-up
+Après décollage et en montée	After takeoff and climb
+Après atterrissage	After landing
+Plein écran, l'écran reste allumé	Full screen, the screen stays on
+Note d'atterrissage · {0} piste {1}	Landing score · {0} runway {1}
+Note d'atterrissage	Landing score
+Mon carnet	My logbook
+Notes : météo, atterrissage, contrôleurs…	Notes: weather, landing, controllers…
+Aucune.	None.
+Aucun.	None.
+{0} kt arrière	{0} kt tailwind
+{0} kt de face	{0} kt headwind
+Automatique (conseillée : {0})	Automatic (recommended: {0})
+{0} (conseillée)	{0} (recommended)
+Par airways {0}	Via airways {0}
+Décollage et montée dans l'axe	Takeoff and climb on the runway axis
+Virage à gauche : vent traversier	Left turn: crosswind
+Virage à droite : vent traversier	Right turn: crosswind
+Étape de base	Base leg
+Finale et atterrissage	Final and landing
+Météo réelle	Live weather
+Réécouter	Listen again
+Ta collation, ex. : climb flight level 340, {0}	Your readback, e.g.: climb flight level 340, {0}
+AFR123 ou F-HABC	AFR123 or F-HABC
+Fiche radio · {0} → {1}	Radio sheet · {0} → {1}
+Langue	Language
+Imprimer	Print
+Toi	You
+Annonce	Call
+Indicatif radio :	Radio callsign:
+UNICOM (autoinformation)	UNICOM (self-announce)
+hors ligne	offline
+🟧 toi	🟧 you
+afficher	show
+Suivant ▶	Next ▶
+▶ Premier message	▶ First message
+Copier	Copy

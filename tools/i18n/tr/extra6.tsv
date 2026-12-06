@@ -1,0 +1,76 @@
+{0} · piste en dur	{0} · paved runway
+se prononce : {0}	pronounced: {0}
+{0} pieds	{0} feet
+Papillon	Butter
+Doux	Smooth
+Correct	OK
+Ferme	Firm
+Dur	Hard
+Espace disque	Disk space
+Sauvegarde automatique	Automatic backup
+Disponibles.	Available.
+Service injoignable.	Service unreachable.
+Premier envol	First takeoff
+Vieux briscard	Old hand
+Six continents	Six continents
+Hibou	Night owl
+Statut	Status
+Directe	Direct
+Fichier vide	Empty file
+Jets d'affaires	Business jets
+Historiques	Historic
+Autre	Other
+moyenne {0}	average {0}
+Carnet de vol (démo)	Flight logbook (demo)
+Démo · données fictives	Demo · sample data
+urgence	emergency
+panne radio	radio failure
+intervention illicite	unlawful interference
+Il n'écoute que le son de vPilot (ou xPilot, swift) : les moteurs du simulateur, la musique ou Discord sont ignorés. Il envoie le texte ici : ouvre le bouton	It only listens to vPilot (or xPilot, swift): the simulator's engines, music or Discord are ignored. It sends the text here: open the
+Cette capture par logiciel demande Windows 10 version 2004 ou plus récent ; sinon, il écoute tout le son du PC. Pour un autre logiciel :	This per-program capture needs Windows 10 version 2004 or later; otherwise it listens to all the PC's sound. For another program:
+. Pour essayer sans voler :	. To try without flying:
+Départ : aucun aérodrome reconnu à moins de 8 NM	Departure: no airfield recognised within 8 NM
+Fin de la trace : vol interrompu avant l'atterrissage	End of track: flight interrupted before landing
+Arrivée : aucun aérodrome reconnu à moins de 8 NM	Arrival: no airfield recognised within 8 NM
+Pont Flight Simulator	Flight Simulator bridge
+Distance parcourue	Distance flown
+Distance (plan)	Distance (plan)
+vol local (départ = arrivée), d'après la trace	local flight (departure = arrival), from the track
+Distance inconnue : aérodromes absents de la base et pas de trace enregistrée	Unknown distance: airfields not in the database and no recorded track
+Vol local (départ = arrivée) : distance parcourue d'après la trace	Local flight (departure = arrival): distance flown, from the track
+* Distance parcourue d'après la trace (aérodrome absent de la base)	* Distance flown, from the track (airfield not in the database)
+* Distance de la route du plan de vol (aérodrome absent de la base)	* Flight plan route distance (airfield not in the database)
+Distance directe entre les deux aérodromes	Direct distance between the two airfields
+Accès Internet depuis le serveur	Internet access from the server
+Le serveur joint les services en ligne.	The server reaches the online services.
+Vérifie le câble ou le Wi-Fi du serveur, et son DNS (un bloqueur comme Pi-hole ou AdGuard peut bloquer certains domaines).	Check the server's cable or Wi-Fi, and its DNS (a blocker such as Pi-hole or AdGuard may block some domains).
+Si un bloqueur DNS est actif (Pi-hole, AdGuard…), autorise aviationweather.gov.	If a DNS blocker is active (Pi-hole, AdGuard…), allow aviationweather.gov.
+Si un bloqueur DNS est actif (Pi-hole, AdGuard…), autorise api.open-meteo.com.	If a DNS blocker is active (Pi-hole, AdGuard…), allow api.open-meteo.com.
+Serveur	Server
+Libère de la place sur le serveur (anciennes images Docker : docker image prune).	Free up space on the server (old Docker images: docker image prune).
+avant ou pendant ton vol. La première fois, il vérifie Python (et l'installe s'il manque), puis installe ce qu'il faut pour ton compte Windows, sans demander de droits administrateur. Chaque étape s'affiche avec sa barre de progression.	before or during your flight. The first time, it checks Python (and installs it if missing), then installs what is needed for your Windows account, without asking for administrator rights. Each step is shown with its progress bar.
+Version française	Version française
+English version	English version
+Télécharger le programme pour le PC de jeu	Download the program for the gaming PC
+Programme PC	PC program
+Programme pour le PC de jeu	Program for the gaming PC
+Téléchargement de	Download of
+lancé.	started.
+Un petit programme à lancer sur le PC où tourne Flight Simulator. Il relie le simulateur et VATSIM à ton carnet.	A small program to run on the PC where Flight Simulator runs. It links the simulator and VATSIM to your logbook.
+Envoie au carnet la position de l'avion, les données de vol, la note d'atterrissage, et les procédures (SID, STAR) des aéroports que tu planifies.	Sends the logbook the aircraft position, flight data, landing score, and the procedures (SIDs, STARs) of the airports you plan.
+Transcrit en texte ce que disent les contrôleurs dans vPilot (bouton « ATC » en haut), et sert à la dictée de l'entraînement radio.	Turns what controllers say in vPilot into text (“ATC” button at the top), and handles dictation for radio training.
+Un essai sans le simulateur.	A test without the simulator.
+Pour l'utiliser	How to use it
+Décompresse le zip sur le PC de jeu.	Unzip it on the gaming PC.
+Double-clique sur le fichier .bat voulu, avant ou pendant ton vol.	Double-click the .bat file you want, before or during your flight.
+La première fois, il installe Python et les bibliothèques nécessaires, pour ton compte Windows : quelques minutes.	The first time, it installs Python and the needed libraries for your Windows account: a few minutes.
+Rien à craindre	Nothing to worry about
+Tous les fichiers sont du texte lisible : ouvre-les avec le Bloc-notes.	All files are readable text: open them with Notepad.
+Aucun droit administrateur n'est demandé.	No administrator rights are requested.
+Rien n'est envoyé ailleurs que vers ton carnet.	Nothing is sent anywhere but to your logbook.
+Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires » puis « Exécuter quand même ».	If Windows shows “Windows protected your PC”, click “More info”, then “Run anyway”.
+Plus de détails dans Réglages	More details in Settings
+OK	OK
+urgence ·	emergency ·
+panne radio ·	radio failure ·
+intervention illicite.	unlawful interference.

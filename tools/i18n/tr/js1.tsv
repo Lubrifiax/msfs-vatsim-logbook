@@ -1,0 +1,270 @@
+270	Strobe lights on
+271	Landing lights on
+272	Transponder active (ALT / TA-RA mode)
+273	Takeoff flaps set
+274	After takeoff and climb
+275	Gear up
+276	Flaps up
+277	Speed: 250 kt maximum below FL100
+278	Altimeter on standard (1013 hPa / 29.92 inHg) above the transition altitude
+279	Landing lights off above 10,000 ft
+280	Enough fuel to destination + 30 min
+281	Destination ATIS listened to (runway, QNH)
+282	Arrival (STAR) and approach loaded in the FMS
+283	Approach briefing: altitudes, minimums, go-around
+284	Top of descent identified (see above)
+285	Destination QNH set below the transition level
+286	Landing lights on below 10,000 ft
+287	250 kt maximum below FL100
+288	Approach or tower frequency ready
+289	Approach and landing
+290	Landing clearance received (“cleared to land”)
+291	Stabilised at 1,000 ft: right speed, right slope, on the centreline
+292	Ready to go around if not stable
+293	After landing
+294	Runway vacated, then stop for the after-landing items
+295	Strobe lights off
+296	Landing lights off, taxi light on
+297	Contact Ground for taxi
+298	Engine(s) shut down
+299	Anti-collision light off
+300	Disconnect from VATSIM after notifying if needed
+301	Log your flight in the journal (weather, controllers, landing)
+302	Start your descent now
+303	Recommended rate: about {0} ft/min (ground speed × 5).
+304	Top of descent in {0} NM
+305	Around {0}. On VATSIM, the controller gives you the descent: ask for it (“request descent”) if it is late.
+306	Set the altimeter to standard (1013 hPa · 29.92 inHg)
+307	You are above the transition altitude ({0} ft): press STD.
+308	Set the destination QNH: {0} hPa · {1} inHg
+309	Below the transition level, the altimeter must show the real altitude.
+310	You are at {0} kt.
+311	Turn on the landing lights
+312	Below 10,000 ft, to be seen.
+313	Gear down!
+314	{0} ft above the ground and descending.
+315	Endurance {0} min for {1} min of flight remaining. Plan an alternate.
+316	Parking brake set while you are taxiing!
+317	Turn on the anti-collision light (beacon)
+318	It must be on as soon as the engines are running.
+319	Slow down below 20 kt, and 10 kt in turns.
+320	The controller gave {0}, your transponder shows {1}.
+321	{0} runways risky for your aircraft
+322	Runway {0}: caution
+323	Better-suited runway: {0}.
+324	Radio: set COM1 to {0}
+325	: the right frequency is already on standby, just press the swap button ⇆
+326	{0}. Your radio is on {1}{2}. On VATSIM, vPilot follows the aircraft's COM1 radio.
+327	{0}. Your radio is on {1}
+328	Frequency
+329	active
+330	Flight phase
+331	The simulator is not connected.
+332	on your PC, then start a flight: this page follows everything automatically. To try without the simulator:
+333	arrival {0}
+334	still before descending
+335	{0} NM from arrival
+336	3 NM / 1,000 ft rule
+337	endurance computed in flight
+338	Altimeter
+339	to set: {0}
+340	without ATC code: {0}
+341	Phrase copied
+342	Copy blocked: select the text.
+343	Your landing
+344	Nothing to report. Reminders appear here at the right time (altimeter setting, lights, speed, gear, fuel, descent…).
+345	Reminders will appear during the flight.
+346	Current ATC instructions
+347	Arrival {0}
+348	After
+349	After
+350	After
+351	After
+352	back to the current phase
+353	click a tab to see another one
+354	“auto” lines are checked in the simulator. Click the others to tick them. The list follows the flight phase; {0}. These lists are generic: your aircraft's checklist prevails.
+355	“auto” lines are checked in the simulator. Click the others to tick them. The list follows the flight phase;
+356	north-east
+357	east
+358	south-east
+359	Clearance request
+360	{0}, {1}, with information, request IFR clearance to {2}.
+361	{0}, {1}, at the stand, VFR flight to {2}, with information, request start-up.
+362	{0}, {1}, request taxi.
+363	At the holding point
+364	{0}, {1}, holding point runway {2}, ready for departure.
+365	First contact after a frequency change
+366	{0}, {1}, passing {2}, climbing to cleared level.
+367	{0}, {1}, passing
+368	, climbing to cleared level.
+369	First contact on a new frequency
+370	{0}, {1}, level {2}.
+371	{0}, {1}, level
+372	Before top of descent
+373	{0}, {1}, request descent.
+374	First contact with approach
+375	{0}, {1}, descending, with information.
+376	To the tower, on final
+377	established on the ILS
+378	on final
+379	{0}, {1}, {2} runway {3}.
+380	Established on the approach
+381	{0}, {1}, established on the approach runway {2}.
+382	Runway vacated
+383	{0}, {1}, runway vacated, request taxi to the stand.
+384	{0} NM {1}
+385	Before taxiing
+386	{0} traffic, {1}, taxiing to runway {2}, {3}.
+387	Before entering the runway
+388	{0} traffic, {1}, lining up and taking off runway {2}, towards {3}, {4}.
+389	En route
+390	No mandatory call: listen to {0} and answer if another pilot calls you.
+391	Descent soon
+392	{0} traffic, {1}, {2}starting descent for runway {3}, {4}.
+393	Arrival call (around 20 NM)
+394	{0} traffic, {1}, {2}descending, inbound for runway {3}, {4}.
+395	Downwind
+396	{0} traffic, {1}, downwind runway {2}, {3}.
+397	On final
+398	on final
+399	{0} traffic, {1}, final runway {2}, {3}.
+400	{0} traffic, {1}, clear of the runway, taxiing to parking, {2}.
+401	Radio and settings
+402	Frequencies, transponder code and phrases to say will appear as soon as the simulator sends its position.
+403	Looking for controllers around you…
+404	· set: {0}
+405	code given by the controller
+406	the controller will give you a code
+407	if no controller gave you a code
+408	You are in the area of
+409	({0}, {1} NM away).{2}
+410	{0}set: {1}
+411	set: {0}
+412	Highlighted words are examples to replace (ATIS letter, position…). Emergencies: {0}.
+413	Highlighted words are examples to replace (ATIS letter, position…). Emergencies:
+414	Enter the destination at the top.
+415	Unknown departure: prepare the flight in Plan.
+416	concrete
+417	asphalt
+418	metal plates
+419	unknown surface
+420	short: {0} ft for ~{1} ft recommended
+421	unpaved ({0}): not allowed for this aircraft
+422	unpaved (
+423	): not allowed for this aircraft
+424	unpaved ({0}): longer takeoff distance, watch for bumps
+425	): longer takeoff distance, watch for bumps
+426	narrow: {0} ft wide
+427	no runway lighting (dangerous at night)
+428	Planned route
+429	· lit
+430	✓ suits the aircraft
+431	{0} · runway {1}
+432	{0} · runway {1} CLOSED
+433	Runway {0} · {1} ft · {2}{3}
+434	Runway {0} closed
+435	Prepare the flight in Plan (or load your SimBrief plan) to judge the runways for your aircraft.
+436	· runway {0}
+437	(estimated)
+438	Every landing will be scored here: touchdown rate, centreline, distance from the threshold.
+439	ideal zone
+440	runway {0}
+441	· estimated (update the bridge)
+442	no bounce
+443	right on the centreline
+444	Nice landing. Nothing to correct.
+445	Acceleration
+446	Past the threshold
+447	Check my setup
+448	Tests each link: accounts, Internet access, PC bridge, navigation data, ATC listening, backups.
+449	▶ Run the check
+450	Bridge log
+451	A copy of the database is made every day in the folder
+452	(the last 14 are kept).
+453	Copy the log
+454	No messages: the bridge has reported no problems.
+455	Log copied.
+456	Log selected: press Ctrl+C.
+457	No backup yet.
+458	Checking… (a few seconds)
+459	{0} item(s) to fix
+460	Everything is fine ✓
+461	Your callsign: {0}
+462	First flight in the logbook
+463	The starting point: a flight flown and recorded.
+464	Start the bridge and fly in the simulator: it appears in the logbook on its own.
+465	A traffic pattern
+466	The basics of flying: take off, fly the rectangular circuit around the runway, land.
+467	Plan › an airport › “Runways and traffic pattern” shows the circuit step by step. Take off and land back at the same field.
+468	A smooth landing
+469	A touchdown under 200 ft/min, on the centreline, in the right place.
+470	Stabilise the final (constant speed and slope), aim for the big white rectangles, close the throttle and gently raise the nose around 20 ft.
+471	A VFR cross-country
+472	Fly from one field to another, between 30 and 200 NM, in VFR.
+473	Plan › choose a small aircraft and “VFR”: the app suggests destinations and the weather.
+474	20 radio exercises passed
+475	Understand and read back instructions before talking on VATSIM.
+476	Further down this page: listen to the controller and type your readback.
+477	An IFR flight prepared with SimBrief
+478	Complete flight plan, SID, cruise, STAR and approach.
+479	Plan › a specific route › “Official route in SimBrief”, then load the plan in the simulator.
+480	First flight on VATSIM
+481	Fly with real controllers.
+482	Choose a field where ATC is online (Plan › “Where to fly now?”), open the radio sheet and the ATC listener.
+483	3 good landings in a row
+484	Consistency: the mark of a pilot who masters the final.
+485	Score out of 100 in each flight's sheet. Aim for 75 or more three times in a row.
+486	The gesture becomes natural.
+487	Traffic patterns count!
+488	10 flight hours
+489	Experience, simply.
+490	Every hour in the logbook counts.
+491	5 different airports
+492	Every field teaches something: runways, terrain, procedures.
+493	Plan suggests fields you have not visited yet first.
+494	A flight over 1,000 NM
+495	Managing fuel, cruise and fatigue.
+496	An airliner, a SimBrief plan, and the “In flight” view for reminders.
+497	Path complete, well done!
+498	Next step: {0}
+499	You can aim for the first VATSIM pilot rating (see below).
+500	-
+501	Speech synthesis is not available in this browser.
+502	-
+503	· streak of {0}
+504	{0} passed out of {1}{2}
+505	The controller gives you an instruction (English synthetic voice). Type your readback as you would say it on the mic, then the app corrects it. This is an exercise: nothing is sent to VATSIM.
+506	Text hidden: listen carefully.
+507	Dictate with the PC microphone (Whisper)
+508	Dictate with the browser
+509	Check
+510	🎙 Dictation through your PC microphone, with Whisper (accurate, radio vocabulary). The result is checked automatically.
+511	🎙 Browser dictation. For more accurate dictation, start
+512	on the PC: the logbook will use its microphone and Whisper.
+513	Tip: say your readback out loud before typing it. To dictate, start
+514	on the PC (headset mic + Whisper).
+515	Almost: here is what is missing.
+516	{0} Your callsign at the end ({1})
+517	🔊 Listen again
+518	Connecting to the PC microphone…
+519	-
+520	🔴 Speak now into the headset microphone… (stops automatically after a short silence)
+521	Transcribing with Whisper…
+522	Nothing understood: try again, speaking a little louder.
+523	Dictation failed.
+524	No answer from the PC: is ecouter_atc.bat running?
+525	Dictation: {0}
+526	My pilot path
+527	Radio training
+528	What next: VATSIM ratings
+529	On VATSIM you can fly without a rating. To progress, the network offers pilot training with successive ratings (P1, P2…). The first covers the basics: flight plan, radio, ground and flight procedures.
+530	The details change from time to time: check the pilot training section on vatsim.net or your VATSIM division's website. This path and the radio training prepare you for the same notions.
+531	“Received”. It is not a readback: instructions must be read back.
+532	“I will comply” (answer to “report…”).
+533	“Say again”. Use it freely whenever you are unsure.
+534	“Wait”: the controller will call you back.
+535	Code to set on the transponder.
+536	Altimeter setting: the altimeter shows altitude above sea level.
+537	Flight level, in hundreds of feet with the standard setting 1013: FL340 = 34,000 ft.
+538	Stop before the runway, do not cross it.
+539	Line up on the runway and wait: no takeoff yet.

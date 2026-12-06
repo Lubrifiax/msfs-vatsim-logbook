@@ -1,0 +1,270 @@
+0	({0} flight{1}, {2} points)
+1	Cruise
+2	Departing from
+3	{0} {1}, {2}: {3} ideas among {4} suitable airports (runways checked){5}.
+4	{0}, {1}: {2} ideas among {3} suitable airports (runways checked){4}.
+5	World (built-in, offline)
+6	Dark detailed
+7	-
+8	Runways and traffic pattern
+9	-
+10	on the ground
+11	On the ground
+12	online
+13	Tracking error
+14	Welcome! Start by entering your accounts in Settings.
+15	{0} row{1} · {2} h flown
+16	Try widening the filters.
+17	Enter your accounts in Settings or import SimBrief OFPs.
+18	No flights to show
+19	In flight
+20	Planned
+21	Hidden
+22	Duration
+23	Planned (not counted)
+24	Flown offline (counted)
+25	Automatic (counted once landed)
+26	Always count this flight
+27	Counted in statistics
+28	takeoff → landing
+29	estimated
+30	Planned duration
+31	{0}{1} min difference
+32	· RUNWAYS {0} → {1}
+33	Delete this plan
+34	Flight updated
+35	Permanently delete this SimBrief plan from your logbook?
+36	Plan deleted
+37	Planned
+38	Flown
+39	Planned and flown profile (altitude in ft, distance in NM)
+40	Flown profile (altitude in ft, distance in NM)
+41	Planned profile (altitude in ft, distance in NM)
+42	-
+43	No data yet
+44	flights
+45	flight hours
+46	{0} trip(s) around the world
+47	airports
+48	actual vs planned
+49	over {0} VATSIM + SimBrief flight{1}
+50	Flights
+51	Longest flight by distance
+52	Longest flight by duration
+53	Shortest hop
+54	A key is saved. Leave empty to keep it.
+55	Only if VATSIM refuses access to the history.
+56	Settings saved. Syncing…
+57	({0} archived plans)
+58	Never synced
+59	Live tracking
+60	Waiting
+61	Connected · {0}
+62	Bridge not started yet
+63	· waiting: {0}
+64	{0} airport{1} with procedures · {2} airway segments{3}{4}
+65	Bridge connected, no procedures received yet
+66	Start the bridge to receive SIDs, STARs, approaches and airways from MSFS 2024
+67	SIDs, STARs and airways
+68	OurAirports aeronautical data
+69	{0} airports · {1} runways · {2} navaids
+70	Downloading…
+71	Sync complete
+72	Importing…
+73	{0} new plan{2} imported
+74	No aircraft matches. Try an ICAO code (A20N, C172…) or a manufacturer.
+75	paved runway
+76	vertical takeoff
+77	local flights only
+78	· runway
+79	Last arrival · {0}
+80	The airport database is not downloaded yet. Check the “Aeronautical data” line in Settings.
+81	Never visited
+82	Longest runway {0} ft · elevation {1}
+83	Prepare this flight
+84	Runways
+85	departure
+86	Enter a departure airport
+87	Searching destinations…
+88	No destination between {0} and {1} NM with a suitable runway and these filters. Widen the duration or remove a filter.
+89	, limited by range
+90	10 km or more
+91	Departure
+92	Arrival
+93	(recommended)
+94	no METAR within 50 NM
+95	clear
+96	Visibility
+97	Runway
+98	TAF forecast
+99	✈ Show runways and traffic pattern
+100	Procedures
+101	In the demo, SIDs, STARs and airways are only available for LFPG → LFMN in the A320neo. At home, the bridge provides them for every airport.
+102	and
+103	{0} procedures requested from the bridge.
+104	They will arrive at the bridge's next sync (Little Navmap installed, or MSFS running). Refresh afterwards.
+105	Start the bridge on the simulator PC (Settings → Flight Simulator): it will send SIDs, STARs and approaches from the MSFS 2024 data.
+106	(recommended: {0})
+107	no SID for runway {0}
+108	waiting for the bridge
+109	{0} · runway
+110	no STAR for runway {0}
+111	your choice
+112	Still expected from the bridge: {0}
+113	Procedures ({0})
+114	Recommended
+115	no intermediate waypoint
+116	· updated {0}
+117	No METAR available for these airports.
+118	headwind
+119	tailwind
+120	Forecast wind around {0}:
+121	Forecast wind around
+122	✓ Terrain, runways and weather suit this flight.
+123	Freq.
+124	Official route (airways, SID, STAR) in SimBrief ↗
+125	Open in SimBrief ↗
+126	Live weather {0}
+127	, {0}. You can choose another one.
+128	Recommended cruise
+129	Estimated duration
+130	Safe alt.
+131	{0} · {1} ft margin above the highest point within ±5 NM of the route.
+132	📄 VATSIM flight plan
+133	↻ Refresh weather
+134	Route copied
+135	Copy blocked by the browser: select the route then press Ctrl+C.
+136	(trip too short for a higher level)
+137	Climb: {0} ft/min
+138	up to {0}{1}
+139	up to
+140	Gradient {0} ft per NM ({1}°) at about {2} kt ground speed. Top of climb (T/C) at
+141	from departure, about {0} after takeoff.
+142	, to start {0} NM from {1}
+143	Top of descent (T/D) about {0} after takeoff. Gradient {1} ft per NM ({2}°), i.e. 1,000 ft every {3} NM. Rule of thumb: for a 3° slope, rate ≈ ground speed × 5; here {4} kt × {5} ≈ {6} ft/min. With a tailwind, start a little earlier.
+144	Figures computed without wind for a standard profile. On VATSIM you descend when the controller clears you: ask a little before the T/D (“request descent”).
+145	Top of climb (T/C)
+146	{0} at {1} NM from departure
+147	{0} NM from departure
+148	Climb at {0} ft/min
+149	Top of descent (T/D)
+150	{0} NM from arrival
+151	Descent at {0} ft/min (≈ ground speed × 5)
+152	Planned profile
+153	Safe altitude
+154	SID (departure)
+155	STAR (arrival)
+156	Go-around
+157	runway {0} selected
+158	{0} · runway {1} · {2} ft{3}
+159	{0} · runway {1} · {2} ft
+160	Go-around (missed approach)
+161	The approach path is not known yet.
+162	Approach paths requested from the bridge for {0}: run the analysis again after its next sync.
+163	not available in the demo (at home, the bridge provides the paths)
+164	choose an airway route (with SID and STAR)
+165	the bridge has not sent the procedures for these airports yet
+166	No procedure path: {0}.
+167	In VFR: “Show runways and traffic pattern” button for the detailed circuit.
+168	Selected runway{0}
+169	Highest point: {0}
+170	Highest point:
+171	Analysing routes, terrain and weather…
+172	{0}: the wind has changed, the recommended runway goes from {1} to {2}.
+173	The recommended route is now “{0}”.
+174	Weather up to date: nothing has changed.
+175	✓ The profile clears the terrain with the safety margin.
+176	This plan has no MSFS file link: enable the MSFS export in SimBrief's download options.
+177	Cruise (plan)
+178	Checking the latest SimBrief plan…
+179	↻ The wind has changed at {0}: recommended runway {1} (was {2}).
+180	Arriving at
+181	Enter your destination to follow its weather and recommended runway.
+182	Flight in progress · MSFS
+183	In the simulator: wind
+184	160 to 180 kt
+185	180 to 210 kt
+186	160 kt, manoeuvring flaps
+187	approach speed (Vapp) ≈ 130 to 145 kt, gear down, full flaps
+188	Airliners and jets rarely fly a traffic pattern: they follow a STAR then an instrument approach. The visual circuit is still useful for practice or when the approach ends “visual”.
+189	120 to 140 kt
+190	140 to 160 kt
+191	120 kt, first flap setting
+192	100 to 115 kt, landing flaps
+193	A helicopter often flies a tighter, lower circuit; check local procedures.
+194	70 to 80 kt (best rate of climb)
+195	90 to 100 kt
+196	75 kt, second flap setting
+197	65 to 70 kt, full flaps
+198	1 · Takeoff and climb on the runway axis
+199	Line up on runway {0} (heading {1}°) and take off into the wind. Climb straight ahead on the runway axis.
+200	Line up on runway {0} (heading
+201	°) and take off into the wind. Climb straight ahead on the runway axis.
+202	climb to {0} ft
+203	left
+204	right
+205	At about {0} ft above the field, turn {1} 90°. Keep climbing to pattern altitude.
+206	3 · Downwind
+207	Turn another 90°: you are now flying parallel to the runway, in the opposite direction, level. The runway stays about {0} NM off your {1}. Do your before-landing checks and call “downwind” on the radio. When you are abeam the runway threshold: reduce power, set one notch of flaps and start descending (about 500 ft/min).
+208	{0} ft AGL level
+209	4 · Base leg
+210	When the runway threshold is about 45° behind you, turn 90° to cut across the axis. Keep descending.
+211	5 · Final and landing
+212	Last turn to line up on the axis (heading {0}°). Descend on a 3° path, about 300 ft per nautical mile: 1 NM from the runway you should be around 300 ft. Aim for the start of the runway, close the throttle around 10 to 20 ft and flare.
+213	Last turn to line up on the axis (heading
+214	°). Descend on a 3° path, about 300 ft per nautical mile: 1 NM from the runway you should be around 300 ft. Aim for the start of the runway, close the throttle around 10 to 20 ft and flare.
+215	Arriving from outside: joining
+216	Coming from elsewhere, join the circuit at 45° towards the middle of the downwind leg, already at {0} ft AGL, then follow the circuit from step 3. Watch for other aircraft and never cut in front of someone on final.
+217	abeam threshold: reduce
+218	45° from threshold: base
+219	Runway {0} · {1} ft × {2} ft · {3}
+220	Wind {0}° / {1} kt: it blows from this direction
+221	° / {0} kt: it blows from this direction
+222	Runway {0} · {1} ft{2}{3}
+223	(station {0} at {1} NM)
+224	Live weather{0}
+225	No METAR for this airport.
+226	Runway in use
+227	Pattern direction
+228	▶ Watch the aircraft fly the pattern
+229	No known runway position for this airport.
+230	At {0}, the circuit is flown at
+231	{0} ft above the field
+232	, i.e. {0} ft on your altimeter set to QNH.
+233	Headings are rounded true headings; in France the difference with magnetic heading is a few degrees. Distances and speeds are beginner guidelines: the VAC chart and the aircraft manual prevail.
+234	What is a traffic pattern?
+235	It is a rectangular circuit around the runway, always the same, used to take off and come back to land safely while knowing where the other aircraft are.
+236	means that all turns are made {0}: the runway always stays on your {1}. Left-hand is the standard direction; some fields require right-hand (terrain, town, another runway): the field's VAC chart says so. You take off and land
+237	into the wind
+238	: that is why the recommended runway changes with the weather. {0}
+239	: that is why the recommended runway changes with the weather.
+240	Unable to load data: {0}
+241	{0}. Consider an alternate airfield.
+242	Simulator not connected
+243	At the gate
+244	Start-up
+245	Taxi out
+246	Takeoff
+247	Climb
+248	Taxi in
+249	Shutdown
+250	Before start-up
+251	Flight plan loaded in the GPS / FMS (.pln file or SimBrief)
+252	Clearance received (IFR) or departure prepared (VFR)
+253	ATIS listened to: runway in use, QNH, information letter
+254	Altimeter set to departure QNH
+255	Transponder set to the code given by ATC
+256	Parking brake set
+257	Anti-collision light (beacon) on before starting
+258	After start-up
+259	Engine(s) running
+260	Flaps set for takeoff (depending on aircraft)
+261	Flight controls free and correct
+262	Taxi light on
+263	Taxi clearance received (or call on UNICOM)
+264	Parking brake released
+265	Reasonable taxi speed (under 20 kt in a straight line)
+266	Stop at the holding point, before the yellow line
+267	Departure briefing: heading and altitude after takeoff, SID
+268	Line-up and takeoff
+269	Takeoff clearance received (“cleared for takeoff”)

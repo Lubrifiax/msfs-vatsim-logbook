@@ -1,0 +1,54 @@
+Exemple : le contrôleur te donnera la vraie valeur	Example: the controller will give you the real value
+({0}, à {1} NM). Autres positions : {2}.	({0}, {1} NM away). Other positions: {2}.
+vers {0}	to {0}
+Maintiens {0}.	Maintain {0}.
+Prends le cap {0}°.	Fly heading {0}°.
+Tourne à gauche, cap {0}°.	Turn left, heading {0}°.
+Tourne à droite, cap {0}°.	Turn right, heading {0}°.
+7000 = code VFR.	7000 = VFR code.
+Roule jusqu'au point d'attente de la piste {0} par {1}.	Taxi to the holding point of runway {0} via {1}.
+Roule jusqu'au point d'attente de la piste {0}.	Taxi to the holding point of runway {0}.
+Roule jusqu'au point d'attente par {0}.	Taxi to the holding point via {0}.
+Roule jusqu'au point d'attente.	Taxi to the holding point.
+Roule jusqu'au parking {0} par {1}.	Taxi to stand {0} via {1}.
+Roule jusqu'au parking {0}.	Taxi to stand {0}.
+Roule par {0}.	Taxi via {0}.
+Roule.	Taxi.
+Repoussage et mise en route approuvés.	Pushback and start-up approved.
+Repoussage approuvé.	Pushback approved.
+Mise en route approuvée.	Start-up approved.
+mise en route approuvé.	Start-up approved.
+Demande approuvé.	Request approved.
+Information ATIS {0} ({1}).	ATIS information {0} ({1}).
+Information ATIS {0} ().	ATIS information {0}.
+Vent calme.	Wind calm.
+Vent {0}°, {1} nœuds.	Wind {0}°, {1} knots.
+Vent {0}°.	Wind {0}°.
+Signale-toi quand tu seras : « {0} ».	Report when you are: “{0}”.
+établi sur l'axe d'approche	established on the approach axis
+Écoute la fréquence sans appeler.	Monitor the frequency without calling.
+Écoute {0} sur {1} sans appeler.	Monitor {0} on {1} without calling.
+Écoute {0} sans appeler.	Monitor {0} without calling.
+Change de fréquence : appelle la station suivante.	Change frequency: call the next station.
+Change de fréquence : appelle {0} sur {1}.	Change frequency: call {0} on {1}.
+Change de fréquence : appelle {0}.	Change frequency: call {0}.
+Autorisé à décoller piste {0}.	Cleared for takeoff runway {0}.
+Autorisé à décoller.	Cleared for takeoff.
+Autorisé à atterrir piste {0}.	Cleared to land runway {0}.
+Autorisé à atterrir.	Cleared to land.
+Autorisé pour un « touch and go » piste {0} : tu touches et tu redécolles.	Cleared for a “touch and go” runway {0}: you touch down and take off again.
+Aligne-toi sur la piste {0} et attends.	Line up on runway {0} and wait.
+Aligne-toi et attends.	Line up and wait.
+Arrête-toi avant la piste {0} : ne la traverse pas.	Stop before runway {0}: do not cross it.
+Arrête-toi avant la piste : ne la traverse pas.	Stop before the runway: do not cross it.
+Prévois une approche {0} piste {1}.	Expect a {0} approach runway {1}.
+Prévois une approche {0}.	Expect a {0} approach.
+Autorisé pour l'approche {0} piste {1}.	Cleared for the {0} approach runway {1}.
+Autorisé pour l'approche {0}.	Cleared for the {0} approach.
+Clairance IFR : autorisé vers {0}, départ {1}.	IFR clearance: cleared to {0}, departure {1}.
+Clairance IFR : autorisé vers {0}.	IFR clearance: cleared to {0}.
+Clairance IFR : autorisé.	IFR clearance: cleared.
+✓ {0}	✓ {0}
+✗ {0}	✗ {0}
+{0} (prévue)	{0} (expected)
+démo	demo

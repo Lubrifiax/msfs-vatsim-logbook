@@ -1,0 +1,260 @@
+540	9, 3 and 5 pronounced the radio way, to avoid confusion.
+541	Where to fly now?
+542	Looking for online controllers…
+543	Routes controlled at both ends
+544	No controlled field at the moment (evenings and weekends are busier).
+545	Controlled fields ({0})
+546	details ↗
+547	VATSIM events
+548	Flying with online controllers teaches you much more. Click a route to analyse it.
+549	Updated {0} · routes from {1} to {2} NM for the selected aircraft.
+550	decimal
+551	decimal
+552	-
+553	established on the approach axis
+554	field in sight
+555	runway in sight
+556	downwind
+557	left downwind
+558	right downwind
+559	on base
+560	on long final
+561	ready
+562	ready for departure
+563	passing
+564	leaving
+565	established on the localizer
+566	runway vacated
+567	-
+568	flight level {0} (FL{1})
+569	flight level {0} (FL
+570	, departure {0}
+571	IFR clearance: cleared{0}{1}.
+572	Check that the SID matches your plan (otherwise change it in the FMS).
+573	Initial climb: {0}.
+574	Initial climb:
+575	Set this value on the autopilot before takeoff.
+576	Climb and maintain {0}.
+577	Climb and maintain
+578	Set the value on the autopilot, then start the climb.
+579	Descend and maintain {0}.
+580	Descend and maintain
+581	Remember the altimeter setting (QNH) below the transition altitude.
+582	Climb following the SID altitudes.
+583	Descend following the STAR altitudes.
+584	Turn {0},
+585	Take the
+586	The controller is guiding you (vectors): leave the FMS route and follow this heading.
+587	Speed {0} knots.
+588	No more speed restriction.
+589	Set {0} on the transponder.
+590	Press the transponder IDENT button.
+591	Altimeter setting: {0} hPa = {1} inHg.
+592	Set it on the altimeter (BARO knob) — in hPa or inHg depending on your aircraft.
+593	the frequency
+594	on {0}
+595	Monitor {0}{1} without calling.
+596	the next station
+597	Change frequency: call {0}{1}.
+598	“Monitor”: you listen, they will call you.
+599	After the readback, change frequency then check in (callsign + level).
+600	Proceed direct to waypoint {0}.
+601	In the FMS: DIR TO this waypoint.
+602	Cleared for takeoff{0}.
+603	You can apply takeoff power.
+604	Cleared to land{0}.
+605	Cleared for a “touch and go”{0}: you touch down and take off again.
+606	on runway {0}
+607	Line up{0} and wait.
+608	Do not take off: wait for “cleared for takeoff”.
+609	Stop before the runway{0}: do not cross it.
+610	Stop at the yellow line (holding point).
+611	Stay where you are.
+612	Cross runway {0}.
+613	of runway {0}
+614	to the holding point{0}
+615	to stand {0}
+616	via {0}
+617	These are the taxiway names (yellow signs).
+618	start-up
+619	{0} approved{1}.
+620	Expect a {0} approach{1}.
+621	Prepare it in the FMS; it is not a clearance yet.
+622	Cleared for the {0} approach{1}.
+623	You can arm the approach (APPR) on the autopilot.
+624	Report when you are {0}.
+625	Answer “wilco” (“will comply”).
+626	Go around immediately!
+627	Full power, pitch up, gear up, then follow the procedure.
+628	They see you on radar.
+629	Nothing to do.
+630	Resume your own navigation (FMS route).
+631	Wait: they will call you back.
+632	Do not answer, or just your callsign.
+633	They did not understand: repeat your last message.
+634	They are listening: make your request.
+635	, {0} knots
+636	departure {0}
+637	cleared{0}{1}
+638	initial climb {0}
+639	initial climb
+640	climb {0}
+641	climb
+642	climb via the SID
+643	descend via the STAR
+644	speed {0} knots
+645	no speed restriction
+646	monitor {0}{1}
+647	{0}, cleared for takeoff
+648	, cleared for takeoff
+649	{0}, cleared to land
+650	, cleared to land
+651	{0}, cleared touch and go
+652	, cleared touch and go
+653	line up and wait{0}
+654	line up and wait
+655	hold short{0}
+656	hold short
+657	{0} approved{1}
+658	expect {0}{1}
+659	expect {0}
+660	cleared {0}{1}
+661	cleared {0}
+662	go around
+663	resume own navigation
+664	(expected)
+665	ATC listening active: click to see the messages
+666	ATC listening (the listening bridge is not running)
+667	FOR YOU
+668	MAYBE FOR YOU
+669	ALL STATIONS
+670	· demo
+671	⚠ uncertain
+672	To read back
+673	Message for you with no recognised instruction: read the sentence again, and if in doubt answer “say again”.
+674	Uncertain transcription: if in doubt, ask “say again”. That is normal and good practice.
+675	Next frequency
+676	(demonstration)
+677	The bridge is listening to vPilot{0}{1}
+678	(last signal {0} ago)
+679	(last signal
+680	Listening bridge not running{0}: start
+681	Listening bridge not running
+682	on your PC (Settings › Flight Simulator).
+683	and “{0}”
+684	listening for “{0}”{1}
+685	enter it to know which messages are for you
+686	Current instructions
+687	No messages yet. Controller messages will appear here, newest at the top.
+688	🎧 ATC listening
+689	Your callsign
+690	beep when it is for you
+691	show messages to other aircraft
+692	Reminder: on VATSIM, you do the talking. The transcription can be wrong (accent, mic, numbers): if in doubt, ask “say again”.
+693	-
+694	-
+695	YOUR CALLSIGN
+696	Pre-flight
+697	Control
+698	-
+699	wind 250 degrees, 10 knots
+700	wind variable, {0} knots
+701	wind {0} degrees, {1} knots
+702	First of all: listen to the ATIS
+703	Before talking, listen to the ATIS
+704	, runway {0}
+705	ATIS online: information {0}{1}. Note the letter, the runway in use and the QNH: you report them on first contact. Text: {2}{3}
+706	The ATIS is a recorded message (weather, runway in use, QNH) identified by a letter. If there is none on VATSIM, use the logbook's METAR and simply say you have the weather.
+707	{0}, {1}, good day, {2} at stand {3}, information {4}, request IFR clearance to {5}.
+708	{0}, {1}, good day, {2} at stand
+709	, information {0}, request IFR clearance to {1}.
+710	{0}, cleared to {1} via the {2} departure, runway {3}, climb {4}, squawk {5}.
+711	{0}, cleared to {1} via the {2} departure, runway {3}, climb
+712	Cleared to {0} via {1}, runway {2}, climb {3}, squawk {4}, {5}.
+713	Cleared to {0} via {1}, runway {2}, climb
+714	The clearance is the authorisation to fly your IFR flight. Read everything back: destination, SID, runway, altitude, transponder code. Write the transponder code down and set it in the aircraft right away.
+715	2 · Pushback and start-up
+716	{0}, {1}, stand {2}, request pushback and start-up.
+717	, request pushback and start-up.
+718	east
+719	{0}, pushback and start-up approved, facing {1}.
+720	{0}, pushback and start-up approved, facing
+721	Pushback and start-up approved, facing {0}, {1}.
+722	Pushback and start-up approved, facing
+723	If you are on a stand you can leave on your own (small aircraft), just ask for start-up.
+724	{0}, request taxi.
+725	{0}, taxi to holding point runway {1} via {2}.
+726	{0}, taxi to holding point runway {1} via
+727	Holding point runway {0} via {1}, {2}.
+728	Holding point runway {0} via
+729	Never cross a runway without clearance and stop at the holding point (the yellow bars on the ground). Taxiway names are on the airport chart.
+730	4 · Takeoff
+731	{0}, {1}, holding point runway {2}, ready for departure.
+732	{0}, {1}, runway {2}, cleared for takeoff.
+733	, runway {0}, cleared for takeoff.
+734	Runway {0}, cleared for takeoff, {1}.
+735	“Line up and wait” means: enter the runway but do not take off yet. Only take off after “cleared for take-off”.
+736	5 · After takeoff: departure
+737	{0}, {1}, passing {2}, climbing {3}, departure {4}.
+738	, climbing
+739	, departure {0}.
+740	The tower says “contact Departure + frequency” after takeoff: read back the frequency, change it, then call with your current altitude and the cleared one.
+741	6 · En route
+742	6 · Cruise
+743	{0}, {1}, {2}, climbing {3}.
+744	, climbing {0}.
+745	{0}, identified, climb {1}.
+746	Marseille Control
+747	At each sector change, read back the frequency, change it and call the new controller with your level. Remember to request descent if you have not been given it around 30 NM per 10,000 ft to lose.
+748	7 · Descent and arrival
+749	{0}, request descent.
+750	{0}, descend {1}, {2} arrival, runway {3}.
+751	, {0} arrival, runway {1}.
+752	Descending {0}, {1} arrival, runway {2}, {3}.
+753	, {0} arrival, runway {1}, {2}.
+754	(online: information {0}{1})
+755	Before descending, listen to the {0} ATIS{1} and prepare the approach ({2}) in the FMS.
+756	{0}, {1}, descending {2}, information {3}.
+757	{0}, {1}, descending
+758	{0}, expect {1} runway {2}, descend altitude {3}, QNH {4}.
+759	{0}, expect {1} runway {2}, descend altitude
+760	Descending altitude {0}, QNH {1}, {2} runway {3}, {4}.
+761	, QNH {0}, {1} runway {2}, {3}.
+762	{0}, turn left heading {1}, cleared {2} runway {3}, report established.
+763	{0}, turn left heading
+764	, cleared {0} runway {1}, report established.
+765	Left heading {0}, cleared {1} runway {2}, wilco, {3}.
+766	, cleared {0} runway {1}, wilco, {2}.
+767	As soon as you are given an “altitude” (and no longer a “level”), set the altimeter to QNH. “Wilco” means “understood, will comply”.
+768	{0}, {1}, established {2} runway {3}.
+769	{0}, {1}, runway {2}, cleared to land.
+770	, runway {0}, cleared to land.
+771	Runway {0}, cleared to land, {1}.
+772	Without “cleared to land” by about 1 NM from the runway, call the tower again; if you still have nothing, go around (“going around”).
+773	10 · Taxi to the stand
+774	{0}, {1}, runway vacated via {2}.
+775	{0}, {1}, runway vacated via
+776	{0}, taxi to stand {1} via {2}.
+777	{0}, taxi to stand
+778	Once at the stand with engines off, you can disconnect from VATSIM.
+779	1 · Start-up and taxi
+780	general aviation parking
+781	{0}, {1}, good day, {2} at {3}, information {4}, VFR flight to {5}, request taxi.
+782	{0}, {1}, good day, {2} at
+783	, information {0}, VFR flight to {1}, request taxi.
+784	{0}, taxi to holding point runway {1}, QNH {2}.
+785	Holding point runway {0}, QNH {1}, {2}.
+786	On first contact you give the full callsign; then the controller abbreviates it (F-BC) and you do the same. Do your engine run-up at the holding point before reporting “ready”.
+787	2 · Takeoff
+788	{0}, holding point runway {1}, ready for departure.
+789	{0}, {1}, runway {2}, cleared for takeoff, report leaving via {3}.
+790	, runway {0}, cleared for takeoff, report leaving via
+791	Runway {0}, cleared for takeoff, wilco {1}, {2}.
+792	Runway {0}, cleared for takeoff, wilco
+793	Entry and exit points (N, S, E, W…) are on the field's VAC chart.
+794	3 · Leaving the zone
+795	{0}, leave the frequency, goodbye.
+796	Leaving, goodbye, {0}.
+797	Then, in VFR, you can contact a flight information service, or simply listen to the frequency of the sector you cross.
+798	4 · Arrival call
+799	10 NM north-west

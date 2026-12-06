@@ -1,0 +1,135 @@
+0	on the ground
+1	Demo flight LFPG → LFMN
+2	at the stand, engines off
+3	start-up
+4	takeoff
+5	climb (passing the transition altitude, lights, 250 kt…)
+6	taxiing to the stand
+7	shutdown
+8	Demo finished: the flight and its landing score should appear in the logbook.
+9	Connection to the logbook
+10	Touchdown: {0} ft/min, {1} G{2} · the score is shown in the logbook
+11	Connected to Flight Simulator
+12	Accelerated flight, without the simulator. Follow it in the logbook's “In flight” tab.
+13	Ctrl+C to stop.
+14	Sends Flight Simulator's position to the Flight logbook.
+15	Flight logbook address, e.g. http://192.168.1.20:8080
+16	seconds between two sends (default: 5)
+17	sends a simulated flight without starting the simulator
+18	demo flight speed-up
+19	path to a Little Navmap database (otherwise searched automatically)
+20	do not send SIDs/STARs/airways
+21	only send the navigation data, once
+22	your logbook ({0})
+23	Looking for the logbook at {0}…
+24	The SimConnect library is missing: run “py -m pip install SimConnect”.
+25	Waiting for Flight Simulator (start the simulator and load a flight)…
+26	Position and flight data go to your logbook every few seconds.
+27	Keep this window open during the flight. Ctrl+C to stop.
+28	Reads your aircraft's position and instruments in Flight Simulator (SimConnect)
+29	and sends them to your Flight logbook, on your network.
+30	Navigation data (SIDs, STARs, airways)
+31	Demo flight
+32	Bridge stopped.
+33	Flight logbook reachable again.
+34	Connection to the simulator lost ({0}).
+35	Little Navmap database found: {0}
+36	No procedure requested for now (they are sent as soon as you plan a flight).
+37	Procedures {0}
+38	Procedures sent
+39	Navigation data cannot be sent right now ({0}).
+40	Navigation data error: {0}
+41	Flight logbook unreachable ({0}). Retrying continuously…
+42	   {0}… simulator menu or loading: waiting for a flight{1}
+43	Little Navmap not found: procedures will be read from Flight Simulator when it runs.
+44	Reading the airway network in Little Navmap…
+45	Airways already up to date in the logbook.
+46	{0}: {1} SIDs, {2} STARs, {3} approaches sent.
+47	Airways sent ({0} segments).
+48	No answer from {0} ({1}).
+49	Check: the logbook server is on, the PC is on the same network, the address and port (8080) are right.
+50	Retrying every 10 seconds… (Ctrl+C to stop)
+51	Unable to read flight data: {0}
+52	Sending {0} segments to the logbook…
+53	Airfields completed from MSFS: 
+54	-
+55	First start: downloading the “{0}” model (only once, 150 MB to 1.5 GB depending on the model).
+56	“{0}” model downloaded.
+57	Outputs (listening to what you hear, “loopback” mode):
+58	\nInputs (microphones, virtual cables):
+59	\nBy default, the script only listens to vPilot's sound (Windows 10 version 2004 or later).
+60	All the PC's sound: --source sortie · a specific output or input: --device "name"
+61	Device “{0}” not found. Run with --list-devices to see the list.
+62	{0}message in progress {1} s{2}
+63	Demo
+64	Demo finished.
+65	ATC listener
+66	“{0}” model already on this PC.
+67	Whisper “{0}” ready.
+68	Listening to the sound output: {0}
+69	Microphone “{0}” not found: Windows default microphone.
+70	Dictation ready: microphone “{0}” (microphone button of the radio training).
+71	   {0}{1}{2} “{3}”  {4}confidence {5} % · {6} s of sound · transcribed in {7} s{8}
+72	Sending sample controller messages (no sound is listened to).
+73	Open the “ATC” button at the top of the logbook to see them. Ctrl+C to stop.
+74	Transcribes what the controllers say (vPilot) and sends it to the Flight logbook.
+75	Whisper model: base, small (default), medium, large-v3, small.en…
+76	controllers' language (default: auto)
+77	use the NVIDIA graphics card (not recommended while flying)
+78	output or input to listen to (see --list-devices)
+79	auto (default): vPilot's sound only; sortie: all the PC's sound
+80	program to listen to instead of vPilot, e.g. xPilot.exe
+81	shows the audio devices
+82	trigger threshold (lower = more sensitive)
+83	sends sample messages, without sound or Whisper
+84	seconds between two demo messages
+85	transcribes a .wav file instead of listening
+86	microphone for the radio training dictation (default: Windows')
+87	disables dictation with the PC microphone
+88	dictation only, without listening to controllers
+89	your logbook ({0}), huggingface.co to download the Whisper model
+90	vPilot sound
+91	Listening
+92	Loading the “{0}” model into memory ({1})…
+93	Graphics card unavailable ({0}): Whisper runs on the processor.
+94	-
+95	   {0}{1} is closed: waiting for it to reopen…{2}
+96	   {0}√{1} {2} reopened: listening resumed.
+97	Listening to the input: {0}
+98	{0}dictation on the microphone…{1}
+99	{0}waiting for a voice{1}
+100	Listening to {0}
+101	Listening to the PC's sound
+102	Controller messages appear here and in the logbook (“ATC” button at the top).
+103	At the bottom: the received sound level; the │ mark is the trigger threshold.
+104	Dictation unavailable: no microphone ({0}).
+105	   Dictation “{0}”  {1}dictation transcribed in {2} s{3}
+106	Listens to vPilot's sound, and only vPilot, and turns it into text on this PC with Whisper,
+107	then sends the text to your Flight logbook. Nothing is transmitted on VATSIM.
+108	default output
+109	Dictation (radio training)
+110	Dictation ready
+111	Callsign listened for: {0} (flight vocabulary passed to Whisper)
+112	Tip: open the radio sheet in the logbook to pass your callsign and the flight vocabulary.
+113	Listener stopped.
+114	Waiting for {0} (start it; or run again with --source sortie for all the PC's sound)…
+115	 only: the PC's other sounds are ignored.
+116	Per-program capture unavailable ({0}): listening to the whole sound output.
+117	It needs Windows 10 version 2004 or later and the proc-tap library.
+118	Unable to capture vPilot's sound ({0}): listening to the whole sound output.
+119	   Mic {0}dictation in progress {1} s{2}
+120	Dictation: {0}
+121	Open “Learn” in the logbook and press the microphone to dictate your readback.
+122	Capturing the sound of 
+123	No voice heard on the PC microphone.
+124	Message not sent to the logbook: {0}
+125	vPilot (or xPilot, swift)
+126	  FLIGHT LOGBOOK  ·  {0}
+127	   {0}Readable code      : {1}.py files in this folder
+128	   {0}To stop            : {1}Ctrl+C, or close this window
+129	Ready
+130	  RUNNING  ·  {0}
+131	-
+132	-
+133	-
+134	-

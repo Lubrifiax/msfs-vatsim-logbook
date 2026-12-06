@@ -1,0 +1,51 @@
+{0} VATSIM · {1} suivis MSFS · {2} hors ligne	{0} VATSIM · {1} MSFS tracked · {2} offline
+connexion VATSIM	VATSIM connection
+route : {0} NM	route: {0} NM
+Dernier signal : {0}	Last signal: {0}
+hydravion uniquement	seaplane only
+amphibie / flotteurs	amphibian / floats
+plafond {0} ft	ceiling {0} ft
+Possible temporairement : {0}	Temporarily possible: {0}
+Automatique	Automatic
+Descente : {0} ft/min	Descent: {0} ft/min
+Actualisation…	Refreshing…
+Plan MSFS SimBrief ({0})	SimBrief MSFS plan ({0})
+2 · Virage {0} : vent traversier	2 · Turn {0}: crosswind
+Virage {0} : vent traversier	Turn {0}: crosswind
+{0} ft sol ({1} ft QNH)	{0} ft AGL ({1} ft QNH)
+{0} ft sol	{0} ft AGL
+virage {0} ft	turn {0} ft
+finale ~{0} ft	final ~{0} ft
+Atterrissage	Landing
+Train sorti	Gear down
+Volets d'atterrissage sortis	Landing flaps set
+Carburant juste	Fuel tight
+Roulage rapide	Fast taxi
+Descends	Descend
+sol {0} kt	ground {0} kt
+{0} h {1} d'autonomie	{0} h {1} endurance
+Premier contact (VFR)	First contact (VFR)
+QNH local	local QNH
+Autres positions : {0}.	Other positions: {0}.
+· maintenant	· now
+{0} · {1} kt sol · cap {2}°	{0} · {1} kt ground · heading {2}°
+· {0} kt sol · cap	· {0} kt ground · heading
+— convient	— suitable
+· moyenne {0}/100	· average {0}/100
+Mes derniers atterrissages{0}	My latest landings{0}
+{0} rebond(s)	{0} bounce(s)
+Sauvegarde {0} faite.	Backup {0} done.
+Vider	Clear
+{0} Ko	{0} KB
+· version {0} · base {1} Mo	· version {0} · database {1} MB
+✓ Collation correcte !	✓ Correct readback!
+🔴 Parle maintenant…	🔴 Speak now…
+Flux VATSIM indisponible.	VATSIM feed unavailable.
+navigation FMS	FMS navigation
+autre avion	other aircraft
+indicatif non reconnu	callsign not recognised
+: lance	: start
+Medium (moyen)	Medium
+Heavy (gros porteur)	Heavy
+Imagerie © Esri	Imagery © Esri
+Relief (OpenTopoMap)	Terrain (OpenTopoMap)

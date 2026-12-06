@@ -1,0 +1,196 @@
+800	{0}, {1}, good day, {2}, {3}, {4}, information {5}, for landing.
+801	, information {0}, for landing.
+802	{0}, report left downwind runway {1}, QNH {2}.
+803	Left downwind runway {0}, QNH {1}, wilco, {2}.
+804	Call 10 to 15 NM before the field. The controller will have you join the traffic pattern: open the “Runways and traffic pattern” view to see the circuit.
+805	5 · Downwind
+806	{0}, left downwind runway {1}.
+807	{0}, number {1}, report final.
+808	{0}, number
+809	, report final.
+810	Number {0}, wilco final, {1}.
+811	Number
+812	, wilco final, {0}.
+813	“Number 2” means an aircraft is ahead of you: look for it and follow it.
+814	{0}, final runway {1}.
+815	Without a landing clearance, go around and fly another circuit.
+816	7 · Runway vacated
+817	{0}, runway vacated.
+818	{0}, taxi to {1}.
+819	{0}, taxi to
+820	No controller: self-announce on UNICOM 122.800
+821	No airport controller is online for {0}. If an online centre covers the area (check its sector on the VATSIM map), call it; otherwise, announce your intentions on UNICOM 122.800, in English, starting and ending with the field name. Nobody answers: it is to inform the other pilots.
+822	Prepare a flight in Plan first.
+823	Looking for VATSIM controllers…
+824	VATSIM feed unavailable: check the frequencies on the map.
+825	online on VATSIM
+826	nobody online
+827	Centres online in the region (check whether they cover this field):
+828	(covers the position)
+829	· short form after first contact:
+830	Controller (example)
+831	Your readback
+832	Then, for example
+833	{0} · {1} · {2}{3}runways {4} → {5}
+834	French
+835	↻ Online controllers
+836	{0}{1}. Digits are spoken one by one (runway 27L = “two seven left”, 9 = “niner”). English everywhere on VATSIM; French is accepted at French fields.
+837	in purple
+838	= example: listen for the real value given by the controller
+839	🟦 controller
+840	🟩 your readback (what you repeat)
+841	Reminder: on VATSIM, you are the one talking to the controller (the code of conduct only allows unmodified voice). If you do not understand, just say “say again” or ask by text: controllers are volunteers and happily help beginners. Remember to put /R/ (receive voice only) or /T/ (text) in your flight plan if you are not comfortable.
+842	Printing unavailable here.
+843	Copied
+844	Copy blocked by the browser: select the text then press Ctrl+C.
+845	Flight rules
+846	Wake turbulence
+847	Equipment
+848	Off-block time, in UTC
+849	Cruise altitude
+850	True airspeed in cruise
+851	Alternate
+852	Flight duration
+853	Fuel endurance
+854	Light
+855	Preparing the flight plan…
+856	ICAO flight plan · {0} → {1}
+857	File it on
+858	before connecting{0}. If the page offers to import an ICAO plan, paste the full text; otherwise copy the fields below, in the same order as the page.
+859	Departure (UTC)
+860	Download .txt
+861	: you talk and listen on the radio (most common).
+862	: you listen but answer by text.
+863	: everything by text.
+864	Beginner tip: add
+865	to the remarks. Controllers will know you are new and will speak a little more slowly. Check the departure time: it is in UTC (French time minus {0} h).
+866	✓ Copied
+867	The browser blocks automatic copying: the text is selected, press Ctrl+C.
+868	Map
+869	Logbook
+870	Statistics
+871	Plan
+872	Learn
+873	Settings
+874	-
+875	Offline
+876	-
+877	All my flights
+878	hours
+879	nautical miles
+880	All years
+881	Recorded track
+882	Planned route (SimBrief) or direct
+883	Flight in progress
+884	Unflown plans
+885	Hidden flights
+886	Export CSV
+887	Since the beginning
+888	Activity per month
+889	Most flown aircraft
+890	Most visited airports
+891	Airlines
+892	Favourite routes
+893	Day of the week
+894	Departure hour (UTC)
+895	Records
+896	Countries visited
+897	Badges
+898	Find my next flight
+899	Aircraft
+900	Airline
+901	(optional)
+902	Depending on aircraft
+903	-
+904	-
+905	Planned departure
+906	Now
+907	In 30 min
+908	In 1 h
+909	In 2 h
+910	In 4 h
+911	Short · < 1 h 30
+912	Medium · 1 h 30 to 3 h
+913	Long · 3 to 7 h
+914	Very long · 7 h +
+915	Airports
+916	Large only
+917	Large and medium
+918	All, even airfields
+919	Continent
+920	All
+921	Europe
+922	Africa
+923	Asia
+924	North America
+925	South America
+926	Oceania
+927	Never-visited airports
+928	Never-visited countries
+929	Stay in the same country
+930	Suggest flights
+931	↻ Shuffle
+932	Or a specific route
+933	Possible routes, terrain, live weather, recommended runways and approach for the aircraft chosen above.
+934	Analyse
+935	Check my latest SimBrief plan
+936	Accounts
+937	Navigraph alias
+938	Shown on your Navigraph profile page.
+939	or SimBrief Pilot ID
+940	Takes priority if filled in.
+941	VATSIM CID
+942	VATSIM API key (optional)
+943	SimBrief: every
+944	minutes
+945	VATSIM history: every
+946	Ignore connections shorter than
+947	Enabled
+948	Disabled
+949	Records your track when you fly on VATSIM.
+950	Save
+951	Sync
+952	Import SimBrief plans
+953	Drop your SimBrief OFPs here (.xml, .json or .zip)
+954	or click to choose files
+955	-
+956	A small program to run on the PC where MSFS 2020 or 2024 runs sends the logbook the aircraft position, the simulator weather and the procedures (SID, STAR, approaches) of the airports you plan.
+957	On the simulator PC, download
+958	-
+959	and unzip it (the launchers are already set to
+960	Double-click
+961	-
+962	before or during your flight. The first time, it checks Python (and installs it if missing), then installs what is needed: Windows then asks for administrator permission. Each step is shown with its progress bar.
+963	To try without the simulator:
+964	-
+965	flies an accelerated Paris → Nice flight, to follow in the “In flight” tab.
+966	Optional: with
+967	-
+968	and its MSFS 2024 database loaded, the bridge also sends SIDs, STARs, approaches and airways without the game running. Without Little Navmap, it reads them from MSFS while the game runs.
+969	🎧 ATC listening (controller transcription)
+970	In the same folder, double-click
+971	-
+972	It listens to what your sound output plays (your headset, so vPilot) and sends the text here. Open the
+973	-
+974	button at the top, on your tablet or phone during the flight.
+975	If engine noise gets in the way: in vPilot, send the sound to a virtual cable (VB-CABLE), enable “Listen to this device” to your headset in Windows, then start
+976	-
+977	-
+978	Nothing is transmitted on VATSIM: the transcription is only there to help you understand. You answer on the mic yourself.
+979	Flight Simulator position
+980	VATSIM live tracking
+981	ATC listening
+982	Search: LFPG, B738, AFR, Nice…
+983	Code, e.g. LFPG or 8S0
+984	Type a name or code: A320, Cessna, PC-12…
+985	-
+986	minimum (h)
+987	maximum (h)
+988	Other suggestions
+989	e.g. MyAlias
+990	e.g. 123456
+991	e.g. 1234567
+992	Leave empty if the history works without it
+993	Airport
+994	Close
+995	Radio sheet

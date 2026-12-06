@@ -1,0 +1,208 @@
+0	Airliners and freighters
+1	Regional and turboprops
+2	General aviation
+3	Bush, aerobatics and ultralights
+4	Seaplanes and amphibians
+5	Helicopters and VTOL
+6	Gliders, balloons and oddities
+7	Military and special
+8	-
+9	-
+10	-
+11	Hot-air balloon
+12	FlyDoo powered hot-air balloon
+13	-
+14	-
+15	-
+16	-
+17	-
+18	-
+19	-
+20	-
+21	-
+22	-
+23	-
+24	-
+25	Download failed —
+26	Very hard
+27	Network
+28	Internet access from the Pi
+29	Live weather (aviationweather.gov)
+30	Terrain and winds aloft (open-meteo.com)
+31	Data
+32	Airport database (OurAirports)
+33	SIDs, STARs and airways
+34	Gaming PC
+35	ATC listening (Whisper)
+36	Errors reported by the bridge (24 h)
+37	Hard touchdown: reduce the descent rate on final (aim for about 700 ft/min) and start the flare around 20-30 ft.
+38	Bounce: keep the aircraft on the ground by gently releasing the yoke after touchdown, without pitching up.
+39	The Pi reaches the online services.
+40	No answer ({0}).
+41	Check the Pi's cable or Wi-Fi, and DNS (Pi-hole may block some domains).
+42	METAR and TAF available.
+43	Weather service unreachable.
+44	If Pi-hole is active, allow aviationweather.gov.
+45	If Pi-hole is active, allow api.open-meteo.com.
+46	No username entered.
+47	Enter your SimBrief username in Settings.
+48	Account found.
+49	No number entered.
+50	Enter your VATSIM number (CID) in Settings.
+51	Not downloaded yet.
+52	It downloads at startup; check Internet access then restart the container.
+53	{0} airports with procedures · {1} airway segments{2}
+54	Not received from the bridge yet.
+55	Start the bridge on the PC; with Little Navmap installed, everything is sent at once.
+56	Position received {0} s ago · {1}
+57	Start lancer_pont.bat on the PC (Settings › Flight Simulator), then start a flight.
+58	Detailed flight data
+59	Received: {0}
+60	The listening bridge is working.
+61	Optional: start ecouter_atc.bat during your VATSIM flights.
+62	Open the log below; you can copy it to me so I can fix it.
+63	Free up space on the Pi (old Docker images: docker image prune).
+64	Latest: {0} · {1} kept
+65	None yet (the first one is made one minute after startup).
+66	Firm touchdown: flaring a little earlier while gently reducing power will soften the contact.
+67	Off by {0} ft to the {1} of the centreline: correct earlier on final (rudder against the crosswind).
+68	Touchdown BEFORE the runway threshold! Aim for the big white rectangles (aiming point, about 1,000 ft past the threshold).
+69	Check your SimBrief username in Settings, and that at least one flight plan has been generated.
+70	Unknown VATSIM number.
+71	Check your VATSIM number (CID) in Settings.
+72	Last signal {0} ago
+73	Never connected.
+74	Update the bridge (download pont-carnet-de-vol.zip again).
+75	Not running (optional).
+76	Very smooth. Careful not to float too long in the flare: the aircraft eats up runway.
+77	Long touchdown ({0} ft past the threshold): aim for the aiming point and reduce speed on short final.
+78	SimBrief says: “{0}”
+79	Unreadable answer.
+80	{0} airports loaded
+81	Record a first flight
+82	Runway regular
+83	10 flights
+84	Airline pilot
+85	50 flights
+86	100 flights
+87	250 flights
+88	First solo
+89	100 flight hours
+90	Captain
+91	500 flight hours
+92	1,000 flight hours
+93	5 countries visited
+94	Stamped passport
+95	20 countries visited
+96	Citizen of the world
+97	50 countries visited
+98	Land on all 6 inhabited continents
+99	Runway collector
+100	50 different airports
+101	10 different aircraft types
+102	A flight over 3,000 NM
+103	A flight over 6,000 NM
+104	Around the world
+105	21,600 NM in total (the Earth's circumference)
+106	Off to the Moon
+107	207,000 NM in total
+108	10 takeoffs between 22:00 and 05:00 UTC
+109	On the air
+110	25 online flights on VATSIM
+111	rebuilt from the SimBrief plan
+112	Flight logbook
+113	Flight not found
+114	Duration (min)
+115	Planned duration (min)
+116	Cruise level
+117	Unit
+118	Unknown airport size
+119	Unknown airport: {0}
+120	METAR from {0} at {1} NM
+121	Unknown airport in the plan
+122	Text not recognised: an ICAO plan starts with “(FPL-” and ends with “)”.
+123	No SimBrief plan archived yet
+124	-
+125	Procedures not received yet: they will arrive as soon as the bridge is running.
+126	The listening bridge did not answer (is ecouter_atc.bat running?)
+127	-
+128	lat and lon are required
+129	it follows the SID and STAR you chose
+130	-
+131	TAF at arrival time
+132	Via airways
+133	Flown offline
+134	Weather {0} at {1}: VFR is not possible there
+135	{0}: the plan uses runway {1} ({2}), the current wind favours {3}. Regenerate the plan with this runway.
+136	(already there)
+137	, switch to IFR.
+138	best approach available on this runway
+139	vertical guidance, the most stable
+140	precision approach required with this ceiling
+141	no ILS on this runway: check that this approach's minimums are compatible with the weather
+142	SimBrief plan altitudes
+143	IFR: odd levels eastbound, even levels westbound
+144	VFR: odd thousands + 500 ft eastbound, even + 500 ft westbound
+145	climb faster (steeper gradient, climbing hold) or choose a departure that goes around
+146	start the descent later and follow the published approach procedure
+147	Terrain at {0} ft {1} NM from departure while the standard profile passes at {2} ft: {3}.
+148	arrival
+149	no terrain or runway warning
+150	the shortest
+151	the lowest safe altitude
+152	direct navigation suited to VFR
+153	real route via airways with published procedures
+154	the best distance / terrain compromise
+155	Terrain requires at least {0} ft, above the aircraft's ceiling ({1} ft). Choose another route or another aircraft.
+156	Distance ({0} NM) exceeds the aircraft's range (~{1} NM): plan a stop.
+157	Longest runway at {0} ({1}): {2} ft, this aircraft needs about {3}.
+158	Via radio beacons (VOR/NDB)
+159	Via VOR beacons, shortest
+160	Northern variant
+161	Southern variant
+162	Eastern variant
+163	Western variant
+164	Unknown departure airport: {0}
+165	{0} is flown locally: take off and come back to {1}.
+166	This file does not look like a SimBrief OFP
+167	SimBrief answered {0}
+168	No Navigraph alias or SimBrief Pilot ID configured
+169	Most common ICAO rule: 7000 in VFR, 2000 in IFR. Check the local rule (the country's AIP).
+170	-
+171	Europe: 7000 in VFR, 2000 in IFR when no code has been given.
+172	United States: 1200 in VFR. In IFR without a controller on VATSIM, 2000 is the most common practice.
+173	Canada: in IFR without a code, 1000 below 18,000 ft and 2000 above.
+174	Australia: 1200 in VFR (classes E and G), 2000 in IFR in class G.
+175	Nobody controls your area: listen and announce yourself on UNICOM 122.800 (VATSIM rule).
+176	Canada: 1200 in VFR (1400 above 12,500 ft).
+177	Near {0} in North America: VATSIM uses the field's real CTAF frequency ({1}), then 122.800 further away.
+178	-
+179	Not configured
+180	New plan archived: {0} → {1}
+181	Latest plan already archived ({0} → {1})
+182	{0} pilot sessions, {1} flight plans
+183	Live tracking disabled
+184	-
+185	-
+186	-
+187	Access refused by the VATSIM API (an API key may be required)
+188	CID not found on VATSIM
+189	The VATSIM API answered {0}
+190	the runway in use
+191	Conditions below CAT I minimums (ceiling {0} ft): ILS CAT II/III only if the aircraft and runway allow it, otherwise plan the alternate.
+192	Takeoff {0}: choose the SID that matches this runway and your route (in SimBrief or the FMS).
+193	{0} kt of tailwind
+194	No weather observation at this airport: prepare an instrument approach to be safe.
+195	VFR conditions: join the circuit for {0} (left-hand pattern unless stated otherwise).
+196	Visual approach possible on {0}. An ILS or RNP approach is still recommended for stabilisation.
+197	Instrument approach recommended on {0} (ILS if available, otherwise RNP).
+198	Ceiling {0} ft, visibility {1} SM: precision approach (ILS) required on {2}, CAT I minimums around 200 ft.
+199	No weather observation at departure.
+200	{0} conditions at departure: VFR takeoff not possible.
+201	Takeoff {0}, leave the circuit towards your route.
+202	Winds aloft unavailable
+203	Weather unavailable: {0}
+204	crosswind {0} kt, beyond ~{1} kt
+205	{0} conditions: VFR flight not possible at arrival. Choose another field, wait for improvement or switch to IFR if the aircraft allows it.
+206	Marginal conditions (ceiling {0} ft): stay careful, join directly for {1} and keep an alternate.
+207	{0} kt headwind, {1} kt crosswind

@@ -1,0 +1,10 @@
+# données de l'utilisateur (base SQLite, aéroports téléchargés, sauvegardes)
+data/
+# Python
+__pycache__/
+*.pyc
+# fichiers créés sur le PC de jeu par les lanceurs
+bridge/.installe-*
+bridge/journal-installation.txt
+bridge/install-log.txt
+.env

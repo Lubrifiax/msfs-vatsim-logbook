@@ -1,0 +1,12 @@
+services:
+  carnet-de-vol:
+    build: .
+    image: carnet-de-vol:latest
+    container_name: carnet-de-vol
+    restart: unless-stopped
+    ports:
+      - "8080:8080"        # change le port de gauche si 8080 est déjà pris sur ta machine
+    volumes:
+      - ./data:/data       # base SQLite + base d'aéroports : à sauvegarder
+    environment:
+      - TZ=Europe/Paris   # ton fuseau horaire (ex. America/New_York)

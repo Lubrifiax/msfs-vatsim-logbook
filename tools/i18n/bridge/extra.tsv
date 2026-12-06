@@ -1,0 +1,38 @@
+Pont Flight Simulator	Flight Simulator bridge
+Carnet joignable{0} : {1}	Logbook reachable{0}: {1}
+ (version {0})	 (version {0})
+Carnet joignable : {0}	Logbook reachable: {0}
+   Son {0} · {1}	   Sound {0} · {1}
+message {0}/{1}	message {0}/{1}
+Reconnaissance vocale (Whisper)	Speech recognition (Whisper)
+Messages d'exemple	Sample messages
+(rien compris)	(nothing understood)
+carte graphique	graphics card
+processeur	processor
+   {0}Contacte uniquement : {1}{2}	   {0}Only contacts      : {1}{2}
+Capture du son de {0} uniquement : les autres sons du PC sont ignorés.	Capturing the sound of {0} only: the PC's other sounds are ignored.
+Aérodromes complétés depuis MSFS : {0}	Airfields completed from MSFS: {0}
+{0} rebond(s)	{0} bounce(s)
+Toucher : {0} ft/min, {1} G · la note s'affiche dans le carnet	Touchdown: {0} ft/min, {1} G · the score is shown in the logbook
+Toucher : {0} ft/min, {1} G · {2} rebond(s) · la note s'affiche dans le carnet	Touchdown: {0} ft/min, {1} G · {2} bounce(s) · the score is shown in the logbook
+Python {0}	Python {0}
+, {0} rebond(s)	, {0} bounce(s)
+CARNET DE VOL	FLIGHT LOGBOOK
+EN MARCHE	RUNNING
+Contacte uniquement :	Only contacts      :
+Code lisible        :	Readable code      :
+Pour arrêter        :	To stop            :
+fichiers .py de ce dossier	.py files in this folder
+Ctrl+C, ou ferme cette fenêtre	Ctrl+C, or close this window
+· {0}	· {0}
+roulage	taxiing
+croisière	cruise
+descente	descent
+approche	approach
+atterrissage	landing
+finale	final
+kt sol	kt ground
+envoi OK	sent OK
+carnet injoignable	logbook unreachable
+toucher	touchdown
+roulage vers le parking	taxiing to the stand
