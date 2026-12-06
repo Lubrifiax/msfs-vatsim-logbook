@@ -217,7 +217,7 @@ async def diagnostic(settings, sim_status, listener, version):
             "internet": _http_check(c, "https://status.vatsim.net/status.json"),
             "metar": _http_check(c, "https://aviationweather.gov/api/data/metar?ids=LFPG&format=json"),
             "elev": _http_check(c, "https://api.open-meteo.com/v1/elevation?latitude=48.85&longitude=2.35"),
-            "github": _http_check(c, "https://api.github.com/repos/Lubrifiax/msfs-vatsim-logbook/tags?per_page=20"),
+            "github": _http_check(c, "https://raw.githubusercontent.com/Lubrifiax/msfs-vatsim-logbook/main/VERSION"),
         }
         user = settings.get("simbrief_username") or settings.get("simbrief_userid")
         if user:
@@ -309,18 +309,18 @@ async def diagnostic(settings, sim_status, listener, version):
         f"Dernière : {time.strftime('%d/%m %H:%M', time.localtime(bk[0]['ts']))} · {len(bk)} conservées" if bk else "Aucune pour l'instant (la première se fait une minute après le démarrage).",
         "" if bk else "")
     size = os.path.getsize(db.DB_PATH) / 1e6 if os.path.exists(db.DB_PATH) else 0
-    # mise à jour disponible sur GitHub ?
+    # mise à jour disponible sur GitHub ? (fichier VERSION de la branche principale)
     latest = None
     _ok, r = res.get("github", (False, None))
     if _ok and isinstance(r, httpx.Response) and r.status_code == 200:
         def _v(t):
             try:
-                return tuple(int(x) for x in t.lstrip("v").split("."))
+                return tuple(int(x) for x in t.strip().lstrip("v").split("."))
             except ValueError:
                 return ()
-        tags = [t.get("name", "") for t in r.json() if _v(t.get("name", ""))]
-        if tags:
-            latest = max(tags, key=_v).lstrip("v")
+        cand = r.text.strip()
+        if _v(cand):
+            latest = cand
             newer = _v(latest) > _v(version)
             add("update", "Serveur", "Mise à jour", not newer,
                 f"Version {version} : à jour." if not newer else f"Version {latest} disponible (tu as la {version}).",

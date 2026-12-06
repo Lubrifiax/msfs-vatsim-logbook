@@ -81,7 +81,7 @@ docker compose up -d --build
 
 Your data in `./data` is kept. After an update that changes the bridge, download the PC program again from the logbook.
 
-Each version is a tag on GitHub (`v12.5`…) and is listed in the [changelog](CHANGELOG.md). Your installed version is shown in **Settings › Check my setup**, which also tells you when a newer one is out. Please mention it when you [report a problem](https://github.com/Lubrifiax/msfs-vatsim-logbook/issues).
+Each version is listed in the [changelog](CHANGELOG.md). Your installed version is shown in **Settings › Check my setup**, which also tells you when a newer one is out. Please mention it when you [report a problem](https://github.com/Lubrifiax/msfs-vatsim-logbook/issues).
 
 ## Good to know
 

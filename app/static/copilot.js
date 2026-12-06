@@ -734,7 +734,7 @@ async function showVersionLine() {
     ? `Version: ${v}\nBrowser: ${navigator.userAgent}\nLanguage: en\n\nWhat happens:\n\nWhat I expected:\n\nSteps to reproduce:\n`
     : `Version : ${v}\nNavigateur : ${navigator.userAgent}\nLangue : fr\n\nCe qui se passe :\n\nCe que j'attendais :\n\nÉtapes pour reproduire :\n`;
   el.innerHTML = `<b class="mono">v${esc(v)}</b>
-    · <a href="https://github.com/${repo}/releases/tag/v${encodeURIComponent(v)}" target="_blank" rel="noopener">Notes de version</a>
+    · <a href="https://github.com/${repo}/blob/main/CHANGELOG.md#${encodeURIComponent(v.replace(/\./g, ""))}" target="_blank" rel="noopener">Notes de version</a>
     · <a href="https://github.com/${repo}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Historique</a>
     · <a href="https://github.com/${repo}/issues/new?body=${encodeURIComponent(body)}" target="_blank" rel="noopener">Signaler un problème</a>`;
 }

@@ -1,14 +1,14 @@
 # Changelog
 
-Each version matches a tag on GitHub (`v12.5`, `v12.4`…). The version you are running is shown in
+Each version below matches the `VERSION` file of the repository. The version you are running is shown in
 **Settings › Check my setup › Version**: mention it when you report a problem.
 
-*Chaque version correspond à un tag sur GitHub. La version installée est affichée dans
+*Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
 ## 12.5
 
-- The version number now comes from the `VERSION` file and matches the GitHub tag of the same name.
+- The version number now comes from the `VERSION` file, the same one as on GitHub.
 - Settings: version line with links to the release notes, this changelog and a pre-filled bug report.
 - "Check my setup" tells you when a newer version is available on GitHub.
 
