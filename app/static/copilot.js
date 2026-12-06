@@ -41,6 +41,14 @@ function detectPhase(st, distNm) {
   if (!st || !st.connected || !st.position) return "off";
   const p = st.position, f = st.fl || {};
   const gs = p.gs || 0, vs = f.vs ?? 0, agl = f.agl ?? (p.on_ground ? 0 : 3000);
+  // nouveau vol : on oublie l'atterrissage du vol précédent (page restée ouverte entre deux vols)
+  const jumped = cop.lastPos && p.on_ground && distNmLL(cop.lastPos, p) > 10;          // avion déplacé dans le simulateur
+  const restarted = cop.phase === "shutdown" && f.eng === true;                         // moteurs relancés après l'arrêt
+  if ((st.session != null && cop.session != null && st.session !== cop.session) || jumped || restarted) {
+    cop.airborne = false; cop.landedAt = null;
+  }
+  if (st.session != null) cop.session = st.session;
+  cop.lastPos = { lat: p.lat, lon: p.lon };
   if (p.on_ground) {
     if (cop.airborne && !cop.landedAt) cop.landedAt = Date.now();
     const arrived = !!cop.landedAt;
@@ -49,7 +57,7 @@ function detectPhase(st, distNm) {
     if (f.eng === false) return arrived ? "shutdown" : "parked";
     return arrived ? "taxi_in" : (f.eng ? "startup" : "parked");
   }
-  if (!cop.airborne) { cop.airborne = true; cop.landedAt = null; }
+  cop.airborne = true; cop.landedAt = null;          // en l'air : l'arrivée précédente ne compte plus
   if (agl < 1500 && vs > 200 && cop.phase !== "approach" && cop.phase !== "descent" && cop.phase !== "cruise") return "takeoff";
   if (vs > 400) return "climb";
   const near = distNm != null && distNm < 30;
@@ -58,6 +66,11 @@ function detectPhase(st, distNm) {
   if ((agl < 3000 && near) || (cop.phase === "approach" && agl < 4000)) return "approach";
   if (cop.phase === "descent" && vs < -150) return "descent";
   return "cruise";
+}
+
+function distNmLL(a, b) {
+  const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r;
+  return Math.sqrt(x * x + y * y) * 3440.065;
 }
 
 /* ------------------------------------------------------------------ checklist */

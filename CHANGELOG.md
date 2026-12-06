@@ -6,6 +6,13 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.1
+
+- "In flight": a new flight no longer starts in the arrival phases (taxi in, shutdown) when the page
+  stayed open since the previous flight. The previous landing is forgotten when the simulator starts a new
+  session, when the aircraft is moved to another airport, when the engines are restarted after shutdown,
+  and as soon as the aircraft is airborne.
+
 ## 1.0
 
 First public release.
