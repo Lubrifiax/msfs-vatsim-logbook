@@ -143,8 +143,24 @@ def build(dep, arr, spec, rules, route, alt_ft, ete_min, callsign="", offblock="
         "alternate": alternate or "", "enroute": hhmm(ete_min), "endurance": hhmm(endurance),
         "route": clean_route(route), "other": other, "voice": "Voice", "level": level, "flight_type": flight_type,
     }
+    icao_fix(fields)
     fields["text"] = to_text(fields)
     return fields
+
+
+def _is_icao(code):
+    return bool(re.fullmatch(r"[A-Z]{4}", code or ""))
+
+
+def icao_fix(f):
+    """Terrain sans indicateur OACI (S64, MT77, 8S0…) : ZZZZ dans le plan, le vrai code en DEP/, DEST/ ou ALTN/.
+    Sinon le formulaire VATSIM lit « S640031 » comme l'aéroport S640 et une durée de vol 031."""
+    for k, key in (("departure", "DEP/"), ("arrival", "DEST/"), ("alternate", "ALTN/")):
+        code = (f.get(k) or "").upper()
+        if code and code != "ZZZZ" and not _is_icao(code):
+            f[k] = "ZZZZ"
+            f["other"][key] = code
+    return f
 
 
 def per_category(spec):
@@ -212,8 +228,7 @@ def parse(text):
     keys = "|".join(re.escape(k) for k in ITEM18_KEYS)
     for km in re.finditer(rf"(?:^|\s)({keys})(.*?)(?=\s(?:{keys})|$)", it18):
         k, v = km.group(1), km.group(2).strip()
-        if k in other:
-            other[k] = (other[k] + " " + v).strip() if other[k] else v
+        other[k] = (other[k] + " " + v).strip() if other.get(k) else v
     em = e19 or re.search(r"\bE/(\d{4})", it18)
     f = {"callsign": it7, "rules": rules, "type": ac, "wake": wk[:1], "equipment": eq, "transponder": xp,
          "departure": dep, "offblock": off, "altitude": alt, "airspeed": speed_kt, "arrival": arr, "alternate": altn,

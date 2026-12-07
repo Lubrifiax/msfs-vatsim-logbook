@@ -6,6 +6,12 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.3.3
+
+- VATSIM flight plan from or to an airfield without a 4-letter ICAO code (S64, MT77, 8S0…): the plan now
+  uses ZZZZ with the real code in DEP/, DEST/ or ALTN/, as ICAO and VATSIM require. Before, "S640031" was
+  read by VATSIM as airport S640 with an enroute time of 031.
+
 ## 1.3.2
 
 - VATSIM flight plan: the ICAO text now ends with the fuel endurance (item 19, `-E/HHMM`), so the

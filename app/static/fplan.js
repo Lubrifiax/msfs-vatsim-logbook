@@ -30,6 +30,11 @@ function hhmm4(v, isClock = true) {
 }
 
 function fplText(f) {
+  // terrain sans code OACI à 4 lettres : ZZZZ + DEP/ DEST/ ALTN/ (sinon VATSIM mange un chiffre de la durée)
+  for (const [k, key] of [["departure", "DEP/"], ["arrival", "DEST/"], ["alternate", "ALTN/"]]) {
+    const c = String(f[k] || "").toUpperCase();
+    if (c && c !== "ZZZZ" && !/^[A-Z]{4}$/.test(c)) { f[k] = "ZZZZ"; f.other[key] = c; }
+  }
   const o = Object.entries(f.other).filter(([, v]) => v).map(([k, v]) => `${k}${v}`).join(" ");
   const level = f.rules === "VFR" && !f.altitude ? "VFR" : f.altitude >= 6000 || (f.rules === "IFR" && f.altitude >= 5000)
     ? `F${String(Math.round(f.altitude / 100)).padStart(3, "0")}` : `A${String(Math.round(f.altitude / 100)).padStart(3, "0")}`;
@@ -78,7 +83,7 @@ function renderFpl() {
   const vatUrl = `https://my.vatsim.net/pilots/flightplan?${new URLSearchParams({ raw: f.text.replace(/\s*\n\s*/g, " "), ...(f.endurance ? { fuel_time: f.endurance } : {}) })}`;
   const other = Object.entries(f.other).filter(([, v]) => v).map(([k, v]) => `<tr><th>${k}</th><td class="mono">${esc(v)}</td><td>${copyBtn(v)}</td></tr>`).join("");
   $("#fpl-body").innerHTML = `
-    <h2>Plan de vol OACI · ${esc(f.departure)} → ${esc(f.arrival)}</h2>
+    <h2>Plan de vol OACI · ${esc(f.other["DEP/"] || f.departure)} → ${esc(f.other["DEST/"] || f.arrival)}</h2>
     <p class="muted" style="margin:0 0 12px">À déposer sur <a href="https://my.vatsim.net/pilots/flightplan" target="_blank" rel="noopener">my.vatsim.net › File Flight Plan</a> avant de te connecter${f.source ? ` · source : ${esc(f.source)}` : ""}.
       Le plus simple : le bouton ci-dessous ouvre le formulaire VATSIM déjà rempli (heures comprises). Sinon, colle le texte complet dans « Import ICAO FPL » ou recopie les champs, dans le même ordre que la page.</p>
     <p style="margin:0 0 12px"><a class="btn primary" id="fpl-vatsim" href="${esc(vatUrl)}" target="_blank" rel="noopener">Ouvrir le formulaire VATSIM pré-rempli</a></p>
@@ -110,7 +115,7 @@ function renderFpl() {
   $("#fpl-dl").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([f.text.replace(/\n/g, "\r\n")], { type: "text/plain" }));
-    a.download = `FPL ${f.callsign} ${f.departure}-${f.arrival}.txt`;
+    a.download = `FPL ${f.callsign} ${f.other["DEP/"] || f.departure}-${f.other["DEST/"] || f.arrival}.txt`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
