@@ -178,14 +178,30 @@ async def analyse(dep, arr, spec, waypoints=None, planned_alts=None, cruise_alt=
         alt_plan = max(planned_alts)
         rule = "Altitudes du plan SimBrief"
     else:
-        # montée + descente sur au plus 55 % du trajet : il reste un vrai palier de croisière, même sur un vol court
-        by_distance = 0.55 * total / (1 / climb + 1 / desc) + min(dep_el, arr_el)
+        # part du trajet laissée à la montée et à la descente : les jets gagnent à monter haut même pour peu
+        # de temps, les avions légers et turbopropulseurs volent plus bas et gardent un vrai palier (60 % du trajet)
+        jet = spec["cat"] in ("ligne", "affaires", "militaire")
+        share = 0.55 if jet else 0.4
+        by_distance = share * total / (1 / climb + 1 / desc) + min(dep_el, arr_el)
         desired = min(spec["cruise_ft"], spec["ceiling_ft"], by_distance)
+        floor = semicircular(max(msa, max(dep_el, arr_el) + 1000), course, ifr)      # le plus bas permis
         if cruise_alt:
-            desired = cruise_alt
-        alt_plan = semicircular(max(desired, msa, max(dep_el, arr_el) + 1000), course, ifr)
+            alt_plan = semicircular(max(cruise_alt, msa, max(dep_el, arr_el) + 1000), course, ifr)
+        else:
+            # niveau réglementaire le plus proche SOUS l'altitude visée (pas au-dessus), sans descendre sous le plancher
+            alt_plan = semicircular(max(desired, floor), course, ifr)
+            while alt_plan - 2000 >= floor and alt_plan > desired + 200:
+                alt_plan -= 2000
+
+            def cruise_share(a):
+                return 1 - (max(0, a - dep_el) / climb + max(0, a - arr_el) / desc) / total
+            while alt_plan - 2000 >= floor and cruise_share(alt_plan) < 1 - share - 0.05:
+                alt_plan -= 2000
         if not ifr and alt_plan > 19500:
             alt_plan = semicircular(19000, course, False)
+        if not cruise_alt and not planned_alts and alt_plan == floor and floor > by_distance + 1000:
+            warnings.append(f"Le relief impose au moins {_n(floor)} ft sur ce trajet : la croisière sera courte, "
+                            f"c'est normal en montagne.")
         rule = ("IFR : niveaux impairs vers l'est, pairs vers l'ouest" if ifr
                 else "VFR : milliers impairs + 500 ft vers l'est, pairs + 500 ft vers l'ouest")
         if alt_plan > spec["ceiling_ft"]:

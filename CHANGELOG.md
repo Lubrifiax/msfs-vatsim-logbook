@@ -6,6 +6,13 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.3.1
+
+- Cruise altitude on short flights: light aircraft and turboprops now aim for a cruise over about 60 % of
+  the route (jets still climb higher), and the altitude is rounded to the nearest valid level below the
+  target instead of above. Example: a 53 NM VFR hop in a C172 goes from 6,500 ft (20 NM of cruise) to
+  4,500 ft (31 NM). When terrain forces a high altitude, a note says so.
+
 ## 1.3
 
 - Airspace classes A to G: with Little Navmap, the bridge now sends airspace boundaries (classes A–G, control
