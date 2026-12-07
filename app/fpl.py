@@ -167,7 +167,8 @@ def to_text(f):
     item15 = f"{speed_item(f['airspeed'])}{f['level']} {f['route']}"
     return (f"(FPL-{f['callsign']}-{f['rules'][0]}{f['flight_type']}\n"
             f"-{f['type']}/{f['wake']}-{f['equipment']}/{f['transponder']}\n"
-            f"-{item13}\n-{item15}\n-{item16}\n-{item18 or '0'})")
+            f"-{item13}\n-{item15}\n-{item16}\n-{item18 or '0'}"
+            + (f"\n-E/{f['endurance']}" if f.get("endurance") else "") + ")")
 
 
 ITEM18_KEYS = ["PBN/", "NAV/", "DAT/", "SUR/", "DOF/", "REG/", "SEL/", "CODE/", "RVR/", "OPR/", "PER/", "RALT/",
@@ -180,6 +181,9 @@ def parse(text):
     if not m:
         return None
     body = " ".join(m.group(1).split())
+    e19 = re.search(r"\s-E/(\d{3,4})\b.*$", body)          # case 19 (autonomie), après la case 18
+    if e19:
+        body = body[:e19.start()]
     parts = [p.strip() for p in body.split("-", 7)]
     if len(parts) < 7:
         return None
@@ -210,7 +214,7 @@ def parse(text):
         k, v = km.group(1), km.group(2).strip()
         if k in other:
             other[k] = (other[k] + " " + v).strip() if other[k] else v
-    em = re.search(r"\bE/(\d{4})", it18)
+    em = e19 or re.search(r"\bE/(\d{4})", it18)
     f = {"callsign": it7, "rules": rules, "type": ac, "wake": wk[:1], "equipment": eq, "transponder": xp,
          "departure": dep, "offblock": off, "altitude": alt, "airspeed": speed_kt, "arrival": arr, "alternate": altn,
          "enroute": ete, "endurance": em.group(1) if em else "", "route": route.strip(), "other": other, "voice": "Voice",

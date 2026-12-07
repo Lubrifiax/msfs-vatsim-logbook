@@ -6,6 +6,11 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.3.2
+
+- VATSIM flight plan: the ICAO text now ends with the fuel endurance (item 19, `-E/HHMM`), so the
+  "Fuel Endurance" field is filled when the text is pasted into "Import ICAO FPL".
+
 ## 1.3.1
 
 - Cruise altitude on short flights: light aircraft and turboprops now aim for a cruise over about 60 % of

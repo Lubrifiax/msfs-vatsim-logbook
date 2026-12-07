@@ -34,7 +34,7 @@ function fplText(f) {
   const level = f.rules === "VFR" && !f.altitude ? "VFR" : f.altitude >= 6000 || (f.rules === "IFR" && f.altitude >= 5000)
     ? `F${String(Math.round(f.altitude / 100)).padStart(3, "0")}` : `A${String(Math.round(f.altitude / 100)).padStart(3, "0")}`;
   return `(FPL-${f.callsign}-${f.rules[0]}${f.flight_type || "G"}\n-${f.type}/${f.wake}-${f.equipment}/${f.transponder}\n-${f.departure}${f.offblock}\n`
-    + `-N${String(Math.round(f.airspeed)).padStart(4, "0")}${level} ${f.route || "DCT"}\n-${f.arrival}${f.enroute}${f.alternate ? ` ${f.alternate}` : ""}\n-${o || "0"})`;
+    + `-N${String(Math.round(f.airspeed)).padStart(4, "0")}${level} ${f.route || "DCT"}\n-${f.arrival}${f.enroute}${f.alternate ? ` ${f.alternate}` : ""}\n-${o || "0"}${f.endurance ? `\n-E/${f.endurance}` : ""})`;
 }
 
 function ensureFplModal() {
