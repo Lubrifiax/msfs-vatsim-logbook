@@ -6,6 +6,17 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.3.4
+
+- VFR altitude over high terrain: the safety margin is now 1,000 ft above the highest point near the route
+  (the 2,000 ft mountain margin is for IFR only), and the semicircular rule only applies above 3,000 ft
+  above the ground, as in the regulations. Example: MT77 → S64 (highest point 6,300 ft) goes from 9,500 ft
+  with 8 NM of cruise to 7,500 ft with 19 NM.
+- When terrain still forces a short cruise, the warning gives the highest point and its distance, and
+  reminds you that in VFR you can go around peaks through the valleys.
+- Flight time: computed from the climb, cruise and descent profile plus the circuit or approach, instead of
+  a flat 15 minutes added to the cruise time.
+
 ## 1.3.3
 
 - VATSIM flight plan from or to an airfield without a 4-letter ICAO code (S64, MT77, 8S0…): the plan now

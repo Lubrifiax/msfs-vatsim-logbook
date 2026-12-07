@@ -166,7 +166,9 @@ async def analyse(dep, arr, spec, waypoints=None, planned_alts=None, cruise_alt=
         if e > max_t:
             max_t, max_at = e, {"lat": la, "lon": lo, "dist_nm": round(d)}
 
-    margin = safety_margin(max_t)
+    # IFR : altitude minimale de secteur (+1 000 ft, +2 000 ft en montagne). VFR : on voit le relief,
+    # 1 000 ft au-dessus du point le plus haut du couloir suffisent (500 ft exigés par la réglementation)
+    margin = safety_margin(max_t) if spec["ifr"] else 1000
     msa = int(math.ceil((max_t + margin) / 100) * 100)
     course = bearing(dep["lat"], dep["lon"], arr["lat"], arr["lon"])
     climb, desc = GRADIENTS.get(spec["cat"], (350, 320))
@@ -174,6 +176,7 @@ async def analyse(dep, arr, spec, waypoints=None, planned_alts=None, cruise_alt=
     ifr = spec["ifr"]
     warnings = []
 
+    forced = False
     if planned_alts:
         alt_plan = max(planned_alts)
         rule = "Altitudes du plan SimBrief"
@@ -184,26 +187,36 @@ async def analyse(dep, arr, spec, waypoints=None, planned_alts=None, cruise_alt=
         share = 0.55 if jet else 0.4
         by_distance = share * total / (1 / climb + 1 / desc) + min(dep_el, arr_el)
         desired = min(spec["cruise_ft"], spec["ceiling_ft"], by_distance)
-        floor = semicircular(max(msa, max(dep_el, arr_el) + 1000), course, ifr)      # le plus bas permis
+        # règle semi-circulaire VFR : seulement à plus de 3 000 ft du sol ; plus bas, n'importe quels 500 ft
+        ground = sorted(prof_axis)[len(prof_axis) // 2] if prof_axis else min(dep_el, arr_el)
+        low = max(msa, max(dep_el, arr_el) + 1000)
+
+        def level(a):
+            if not ifr and a - ground < 3000:
+                return int(math.ceil(a / 500) * 500)
+            return semicircular(a, course, ifr)
+        floor = level(low)                                                          # le plus bas permis
         if cruise_alt:
             alt_plan = semicircular(max(cruise_alt, msa, max(dep_el, arr_el) + 1000), course, ifr)
         else:
             # niveau réglementaire le plus proche SOUS l'altitude visée (pas au-dessus), sans descendre sous le plancher
-            alt_plan = semicircular(max(desired, floor), course, ifr)
+            alt_plan = max(level(max(desired, low)), floor)
             while alt_plan - 2000 >= floor and alt_plan > desired + 200:
                 alt_plan -= 2000
+            if alt_plan > desired + 200 and alt_plan - floor < 2000:
+                alt_plan = floor
 
             def cruise_share(a):
                 return 1 - (max(0, a - dep_el) / climb + max(0, a - arr_el) / desc) / total
             while alt_plan - 2000 >= floor and cruise_share(alt_plan) < 1 - share - 0.05:
                 alt_plan -= 2000
+            if cruise_share(alt_plan) < 1 - share - 0.05 and alt_plan > floor:
+                alt_plan = floor
         if not ifr and alt_plan > 19500:
             alt_plan = semicircular(19000, course, False)
-        if not cruise_alt and not planned_alts and alt_plan == floor and floor > by_distance + 1000:
-            warnings.append(f"Le relief impose au moins {_n(floor)} ft sur ce trajet : la croisière sera courte, "
-                            f"c'est normal en montagne.")
+        forced = not cruise_alt and alt_plan == floor and floor > by_distance + 1000
         rule = ("IFR : niveaux impairs vers l'est, pairs vers l'ouest" if ifr
-                else "VFR : milliers impairs + 500 ft vers l'est, pairs + 500 ft vers l'ouest")
+                else "VFR : milliers impairs + 500 ft vers l'est, pairs + 500 ft vers l'ouest (au-delà de 3 000 ft sol)")
         if alt_plan > spec["ceiling_ft"]:
             warnings.append(f"Le relief impose au moins {_n(msa)} ft, au-dessus du plafond de l'avion "
                             f"({_n(spec['ceiling_ft'])} ft). Choisis une autre route ou un autre avion.")
@@ -224,6 +237,11 @@ async def analyse(dep, arr, spec, waypoints=None, planned_alts=None, cruise_alt=
     vertical = _vertical(pts, cum, total, alt_plan, dep_el, arr_el, climb, desc, spec,
                          prof_d if planned_alts else None, prof_p if planned_alts else None)
     cruise_nm = vertical["tod"]["dist_nm"] - vertical["toc"]["dist_nm"]
+    if forced and cruise_nm < 0.35 * total:
+        where = f" (point le plus haut : {_n(max_t)} ft à {max_at['dist_nm']} NM du départ)" if max_at else ""
+        warnings.append(f"Le relief impose au moins {_n(alt_plan)} ft sur ce trajet{where} : la croisière sera courte. "
+                        + ("En VFR, tu peux voler plus bas en contournant les sommets par les vallées, en gardant 1 000 ft au-dessus du relief."
+                           if not ifr else "C'est normal en montagne."))
     if total > 25 and cruise_nm < max(0.15 * total, 8):
         if planned_alts:
             fit = semicircular(max(0.55 * total / (1 / climb + 1 / desc) + min(dep_el, arr_el), msa), course, ifr)
@@ -256,7 +274,13 @@ async def analyse(dep, arr, spec, waypoints=None, planned_alts=None, cruise_alt=
                 warnings.append(f"Piste la plus longue à {a['code']} ({side}) : {_n(longest)} ft, "
                                 f"il en faut environ {_n(need)} pour cet avion.")
 
-    ete_min = round((total / spec["cruise_kt"] + 0.25) * 60) if spec["cruise_kt"] else None
+    # durée décollage → atterrissage d'après le profil (montée plus lente, descente) + tour de piste / approche
+    if spec["cruise_kt"]:
+        light = spec["cat"] in ("ga", "brousse", "historique", "hydro", "heli", "loisir")
+        ete_min = round(vertical["tod"]["time_min"] + (total - vertical["tod"]["dist_nm"]) / max(40, vertical["descent"]["gs_kt"]) * 60
+                        + (5 if light else 8))
+    else:
+        ete_min = None
     try:                                           # espaces aériens traversés, avec le profil vertical prévu
         step = max(1.0, total / 250)
         samples, d = [], 0.0
