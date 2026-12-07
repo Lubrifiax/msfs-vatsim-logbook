@@ -6,6 +6,23 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.3
+
+- Airspace classes A to G: with Little Navmap, the bridge now sends airspace boundaries (classes A–G, control
+  zones, restricted, prohibited and danger areas). They are drawn on the maps ("Airspace" box), listed along
+  the planned route with the expected altitude and the radio to plan (also in the radio sheet), and shown
+  in flight: the class you are in, the next one ahead, and a reminder before entering one that requires
+  a clearance. A VFR route through class A gets a warning.
+- VATSIM flight plan: new button that opens VATSIM's form already filled in, times included. The VATSIM
+  page can drop the leading zero when a time is pasted into its fields (0055 becomes 55): the plan now
+  shows each time in plain words (1 h 12) and reminds you to keep 4 digits. A duration typed as 45 is
+  read as 45 minutes.
+- Descent reminder: it was missing when the destination came from an old entry or when the flight was low
+  (VFR). The destination now comes from the most reliable source (entered for this flight, VATSIM flight
+  plan, current or recent planning, SimBrief), the top of descent is computed down to the circuit (VFR)
+  or 3,000 ft above the field (IFR), and the reminder also shows during a climb that runs late. Without a
+  destination, a reminder asks for one.
+
 ## 1.2
 
 - "In flight": VFR or IFR switch in the radio card. By default it follows the flight prepared in Plan,

@@ -156,11 +156,15 @@ function reminders(st, c) {
   const f = st.fl || {}, p = st.position;
   const add = (level, text, tip = "") => out.push({ level, text, tip });
   if (!p.on_ground) {
-    if (c.todNm != null && c.phase === "cruise" && c.dist != null) {
+    if (c.todNm != null && c.dist != null && c.phase !== "takeoff") {
       const left = c.dist - c.todNm;
-      if (left <= 0) add("warn", "Commence ta descente maintenant", `Taux conseillé : environ ${fmtNum(Math.round((p.gs || 250) * 5 / 100) * 100)} ft/min (vitesse sol × 5).`);
-      else if (left < 30) add("info", `Début de descente dans ${fmtNum(Math.round(left))} NM`, `Vers ${new Date(Date.now() + left / Math.max(p.gs, 60) * 3600000).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" })}. Si tu es sur VATSIM, c'est le contrôleur qui te donne la descente : demande-la (« request descent ») si elle tarde.`);
+      if (left <= 0 && c.vs > -250 && cop.closing !== false) add("warn", "Commence ta descente maintenant", `Taux conseillé : environ ${fmtNum(Math.round((p.gs || 250) * 5 / 100) * 100)} ft/min (vitesse sol × 5).`);
+      else if (left > 0 && left < 30 && ["cruise", "climb"].includes(c.phase) && cop.closing !== false) add("info", `Début de descente dans ${fmtNum(Math.round(left))} NM`, `Vers ${new Date(Date.now() + left / Math.max(p.gs, 60) * 3600000).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" })}. Si tu es sur VATSIM, c'est le contrôleur qui te donne la descente : demande-la (« request descent ») si elle tarde.`);
     }
+    const asp = cop.sit && cop.sit.airspace, nx = asp && asp.available && asp.next;
+    if (nx && nx.advice && nx.advice.contact && nx.in_min <= 4) add("warn", `${nx.space ? nx.space.name : "Espace"} (classe ${nx.cls}) dans ${fmtNum(nx.in_nm)} NM`,
+      `${nx.advice.text}${asp.radio && asp.radio.frequency ? ` Radio : ${asp.radio.frequency} ${asp.radio.name || ""}.` : ""}`);
+    if ((!c.dest || c.dist == null) && ["cruise", "climb"].includes(c.phase)) add("info", "Destination inconnue : pas de rappel de descente", "Saisis l'aéroport d'arrivée en haut de la page pour savoir quand descendre.");
     if (f.baro != null) {
       if (c.alt > c.ta + 500 && c.vs >= -300 && Math.abs(f.baro - 1013.2) > 0.6) add("warn", "Passe l'altimètre en standard (1013 hPa · 29.92 inHg)", `Tu es au-dessus de l'altitude de transition (${fmtNum(c.ta)} ft) : appuie sur STD.`);
       if (c.alt < c.ta + 1000 && c.vs < -300 && Math.abs(f.baro - 1013.2) < 0.6 && c.arrQnh && Math.abs(c.arrQnh - 1013) > 1) add("warn", `Règle le QNH de destination : ${c.arrQnh} hPa · ${inHg(c.arrQnh)} inHg`, "Sous le niveau de transition, l'altimètre doit afficher l'altitude réelle.");
@@ -204,7 +208,21 @@ function ensureFlyView() {
 }
 
 function copDest() {
-  return (store.get("copDest") || (typeof liveDest !== "undefined" && liveDest) || (typeof plan !== "undefined" && plan && plan.arr) || cop.ofpDest || "").toUpperCase();
+  // la destination la plus fiable d'abord : saisie à la main pour ce vol, plan VATSIM déposé, planificateur,
+  // dernier plan (moins de 12 h), dernier plan SimBrief ; les vieilles saisies ne passent qu'en dernier
+  const H12 = 12 * 3600 * 1000, now = Date.now();
+  const man = store.get("copDest") || "", manTs = +(store.get("copDestTs") || 0);
+  let last = null;
+  try { last = JSON.parse(store.get("lastPlanRules") || "null"); } catch { /* ignore */ }
+  const lastArr = last && last.arr && now - (last.ts || 0) < H12 ? last.arr : "";
+  const cands = [
+    man && now - manTs < H12 ? man : "",
+    cop.vatArr || "",
+    (typeof plan !== "undefined" && plan && plan.arr) || "",
+    lastArr, cop.ofpDest || "", man,
+    (typeof liveDest !== "undefined" && liveDest) || "",
+  ];
+  return (cands.find((x) => x) || "").toUpperCase();
 }
 
 async function copTick() {
@@ -213,8 +231,12 @@ async function copTick() {
   try {
     const s = await api("/api/status");
     cop.st = s.sim;
+    const lp = s.live && s.live.online && s.live.position;
+    cop.vatArr = lp && lp.arr && /^[A-Z0-9]{3,4}$/i.test(lp.arr) ? lp.arr.toUpperCase() : "";
   } catch { cop.st = null; }
   const dest = copDest();
+  const di = $("#fly-dest input");
+  if (di && document.activeElement !== di && di.value !== dest) di.value = dest;
   if (dest && (Date.now() - cop.liveAt > 30000 || (cop.live && cop.live._dest !== dest))) {
     cop.liveAt = Date.now();
     try { cop.live = await api(`/api/flight/live?${new URLSearchParams({ dest })}`); cop.live._dest = dest; } catch {}
@@ -250,8 +272,20 @@ function flyContext() {
     const [t0, f0] = cop.fuelHist[0], [t1, f1] = cop.fuelHist[cop.fuelHist.length - 1];
     if (t1 - t0 > 120000 && f0 > f1 && p && !p.on_ground) { burn = (f0 - f1) / ((t1 - t0) / 60000); enduranceMin = f.fuel / burn; }
   }
+  // on se rapproche de la destination ? (évite « descends » juste après le décollage d'un vol local)
+  if (dist != null) {
+    const now = Date.now();
+    if (!cop.distRef || now - cop.distRef.t > 20000 || cop.distRef.dest !== dest) {
+      cop.closing = cop.distRef && cop.distRef.dest === dest ? dist < cop.distRef.d + 0.1 : null;
+      cop.distRef = { t: now, d: dist, dest };
+    }
+  } else cop.closing = null;
   const destElev = da ? da.elev || 0 : 0;
-  const todNm = p && !p.on_ground && alt > destElev + 3000 ? (alt - destElev) / 1000 * 3 + 5 : null;
+  // point de descente : 3 NM par 1 000 ft à perdre, jusqu'au tour de piste (VFR, 1 000 ft sol, 3 NM avant)
+  // ou jusqu'à 3 000 ft au-dessus du terrain pour l'approche (IFR, 10 NM de marge)
+  const vfr = flyRules() === "VFR";
+  const tgtAlt = destElev + (vfr ? 1000 : 3000);
+  const todNm = p && !p.on_ground && alt > tgtAlt + 500 ? (alt - tgtAlt) / 1000 * 3 + (vfr ? 3 : 10) : null;
   const etaMin = dist != null && p && p.gs > 50 ? dist / p.gs * 60 : null;
   const met = cop.live && cop.live.destination && cop.live.destination.metar;
   const arrQnh = met && met.qnh ? Math.round(met.qnh) : null;
@@ -293,7 +327,7 @@ function flySkeleton(box) {
   </div>`;
   const inp = $("#fly-dest input");
   inp.value = copDest();
-  $("#fly-dest").onsubmit = (e) => { e.preventDefault(); store.set("copDest", inp.value.trim().toUpperCase()); cop.liveAt = 0; cop.sitAt = 0; copTick(); };
+  $("#fly-dest").onsubmit = (e) => { e.preventDefault(); store.set("copDest", inp.value.trim().toUpperCase()); store.set("copDestTs", String(Date.now())); cop.liveAt = 0; cop.sitAt = 0; copTick(); };
   $("#fly-atc").onclick = () => toggleListen(true);
   $("#fly-full").onclick = toggleKneeboard;
   $$("#fly-zoom button").forEach((b) => b.onclick = () => flyZoom(b.dataset.z));
@@ -383,7 +417,8 @@ async function fetchSituation(c) {
   const rules = flyRules();
   try {
     cop.sit = await api(`/api/flight/situation?${new URLSearchParams({ lat: p.lat, lon: p.lon, alt: Math.round(p.alt || 0), ground: !!p.on_ground,
-      rules, dep: flyDep(), arr: c.dest || "", phase: c.phase })}`);
+      rules, dep: flyDep(), arr: c.dest || "", phase: c.phase, hdg: p.hdg || 0, gs: Math.round(p.gs || 0), vs: Math.round((c.f && c.f.vs) || 0),
+      ...(c.f && c.f.agl != null ? { agl: Math.round(c.f.agl) } : {}) })}`);
   } catch { /* le carnet ou VATSIM ne répond pas : on garde la dernière situation */ }
 }
 
@@ -507,9 +542,27 @@ function radioCard(c) {
     </div>
     <div class="set-why">${cont ? `Tu es dans la zone de <b>${esc(cont.name)}</b> (${esc(cont.callsign)}, à ${cont.distance_nm} NM).${sit.covering.length > 1 ? ` Autres positions : ${sit.covering.slice(1, 4).map((s) => `${esc(s.callsign)} ${esc(s.frequency)}`).join(", ")}.` : ""}${sit.contact_optional ? `<br>${esc(sit.optional_why || "")}` : ""}`
       : `${esc(adv ? adv.why : "")} ${esc(x.why || "")}${sit.optional ? `<br><span class="muted">Facultatif en l'air : ${esc(sit.optional.name)} ${esc(sit.optional.frequency)}.</span>` : ""}`}</div>
+    ${airspaceNow(sit.airspace)}
     ${phrases.length ? `<div class="say-now">${phrases.map((s) => `<div class="say-item"><div class="lbl">${esc(s.when)} <span>${esc(s.station)}</span></div>
       <div class="en">${rx(s.en)} ${s.fr ? `<button class="btn mini" type="button" data-copy="${esc(plainTxt(s.en))}">Copier</button>` : ""}</div>${s.fr ? `<div class="fr">${esc(plainTxt(s.fr))}</div>` : ""}</div>`).join("")}</div>` : ""}
     <div class="muted" style="font-size:11.5px;margin-top:6px">Les mots surlignés sont des exemples à remplacer (lettre ATIS, poste…). Urgences : ${(x.emergency || []).map(([k, v]) => `<b>${k}</b> ${v}`).join(" · ")}.</div>`;
+}
+
+/* espace aérien où se trouve l'avion, le prochain droit devant, et le réglage radio à prévoir */
+function airspaceNow(a) {
+  if (!a) return "";
+  if (!a.available) return a.why ? `<div class="muted" style="font-size:12px;margin:6px 0"><span>Espace aérien :</span> <span>${esc(a.why)}</span></div>` : "";
+  const cur = a.current, nx = a.next, sp = cur.space, r = a.radio || {};
+  const special = (cur.special || []).map((x) => `<br><span class="as-sp">⚠ <span>Dans</span> <span>${esc(x.name)}</span> (<span>${esc(x.limits)}</span>)</span>`).join("");
+  const title = sp ? `<span data-notr>${esc(sp.name)}</span> · <span>classe ${cur.cls}</span>` : `<span>Espace non contrôlé · classe G</span>`;
+  return `<div class="as-now"><span class="as-badge ${cur.cls}">${cur.cls}</span><div>
+      <b>${title}</b>${sp ? ` <span class="muted">(<span>${esc(sp.limits)}</span>)</span>` : ""}
+      <small><span>${esc(cur.advice.text)}</span></small>${special}
+      ${nx ? `<small style="margin-top:4px"><span>Ensuite, dans ${fmtNum(nx.in_nm)} NM (≈ ${fmtNum(Math.max(1, Math.round(nx.in_min)))} min) :</span>
+        <span class="as-badge ${nx.cls}" style="height:18px;min-width:18px;font-size:11px">${nx.cls}</span>
+        <b>${nx.space ? `<span data-notr>${esc(nx.space.name)}</span> (<span>${esc(nx.space.limits)}</span>)` : "<span>sortie vers la classe G</span>"}</b><br><span>${esc(nx.advice.text)}</span></small>` : ""}
+      ${r.frequency ? `<small style="margin-top:4px"><span>Radio à prévoir :</span> <b>${esc(r.frequency)}</b> <span data-notr>${esc(r.name || "")}</span>${r.squawk ? ` · <span>transpondeur ${esc(r.squawk)} si aucun code donné</span>` : ""}<br><span>${esc(r.why || "")}</span></small>` : ""}
+    </div></div>`;
 }
 
 /* ------------------------------------------------------------------ carte de situation (relief) */
@@ -517,6 +570,7 @@ function initFlyMap() {
   if (cop.map) { cop.map.remove(); cop.map = null; }
   const m = L.map("fly-map", { zoomControl: true, worldCopyJump: true, attributionControl: true }).setView([46.5, 2.5], 6);
   setupBasemap(m, { control: true, storeKey: "flyBase", def: "relief" });
+  airspaceOverlay(m, { storeKey: "airspaceFly" });
   cop.map = m;
   cop.mapLayer = L.layerGroup().addTo(m);
   cop.aptLayer = L.layerGroup().addTo(m);

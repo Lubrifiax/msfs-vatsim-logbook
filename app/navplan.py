@@ -2,7 +2,7 @@
 règle semi-circulaire et profil vertical."""
 import math
 
-from . import airports, terrain
+from . import airports, airspace, terrain
 from .flights import gc_distance
 
 CORRIDOR_NM = 5          # largeur de part et d'autre de la route pour chercher le relief
@@ -241,7 +241,28 @@ async def analyse(dep, arr, spec, waypoints=None, planned_alts=None, cruise_alt=
                                 f"il en faut environ {_n(need)} pour cet avion.")
 
     ete_min = round((total / spec["cruise_kt"] + 0.25) * 60) if spec["cruise_kt"] else None
+    try:                                           # espaces aériens traversés, avec le profil vertical prévu
+        step = max(1.0, total / 250)
+        samples, d = [], 0.0
+        while True:
+            la, lo = point_at(pts, cum, d)
+            samples.append((d, la, lo, planned_at(d)))
+            if d >= total:
+                break
+            d = min(total, d + step)
+        spaces = airspace.along(samples, "IFR" if ifr else "VFR")
+        if not ifr:
+            for sg in spaces["segments"]:
+                sp = sg.get("space") or {}
+                if sg["cls"] == "A":
+                    warnings.append(f"La route traverse la classe A « {sp.get('name')} » ({sp.get('limits')}) entre "
+                                    f"{round(sg['from_nm'])} et {round(sg['to_nm'])} NM : interdit en VFR. Reste sous "
+                                    f"{_n(sp.get('lo') or 0)} ft à cet endroit ou contourne-la.")
+                    break
+    except Exception as e:                          # pas de données ou base inattendue : la préparation continue
+        spaces = {"available": False, "segments": [], "error": str(e)}
     return {
+        "airspaces": spaces,
         "distance_nm": round(total),
         "course": round(course),
         "waypoints": pts,

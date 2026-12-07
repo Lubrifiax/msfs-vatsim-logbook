@@ -166,6 +166,74 @@ function setupBasemap(m, { control = false, storeKey = "basemap", def = "monde" 
   }
 }
 
+/* ---------- espaces aériens (classes A à G) en surimpression, données Little Navmap envoyées par le pont */
+const AS_STYLE = {
+  A: { color: "#e5484d", label: "Classe A · IFR seulement" }, B: { color: "#d6409f", label: "Classe B · clairance" },
+  C: { color: "#8e4ec6", label: "Classe C · clairance" }, D: { color: "#3e8ee8", label: "Classe D · clairance" },
+  E: { color: "#30a46c", label: "Classe E · contrôlé IFR" }, F: { color: "#8b8d98", label: "Classe F" },
+  G: { color: "#8b8d98", label: "Classe G · libre" }, R: { color: "#f76b15", label: "Zone réglementée" },
+  P: { color: "#e5484d", label: "Zone interdite" }, Q: { color: "#f5a524", label: "Zone dangereuse" },
+};
+function airspaceOverlay(m, { minZoom = 6, storeKey = "airspaceOn", position = "topleft" } = {}) {
+  m.createPane("airspace");
+  m.getPane("airspace").style.zIndex = 380;
+  const layer = L.layerGroup();
+  let on = store.get(storeKey) !== "0", timer = null, lastKey = "", seq = 0;
+  const ctl = L.control({ position });
+  ctl.onAdd = () => {
+    const d = L.DomUtil.create("div", "as-ctl leaflet-bar");
+    d.innerHTML = `<label title="Espaces aériens (classes A à G)"><input type="checkbox" ${on ? "checked" : ""}> Espaces</label><div class="as-msg"></div>`;
+    L.DomEvent.disableClickPropagation(d);
+    d.querySelector("input").onchange = (e) => {
+      on = e.target.checked; store.set(storeKey, on ? "1" : "0");
+      if (on) { layer.addTo(m); lastKey = ""; refresh(); } else { m.removeLayer(layer); msg(""); }
+    };
+    return d;
+  };
+  ctl.addTo(m);
+  const msg = (t) => { const e = ctl.getContainer() && ctl.getContainer().querySelector(".as-msg"); if (e) e.textContent = t; };
+  if (on) layer.addTo(m);
+  async function refresh() {
+    if (!on) return;
+    if (m.getZoom() < minZoom) { layer.clearLayers(); lastKey = ""; msg("zoome pour les voir"); return; }
+    const b = m.getBounds().pad(0.15), w = b.getWest(), e = b.getEast();
+    const q = { minlat: b.getSouth().toFixed(2), maxlat: b.getNorth().toFixed(2), minlon: (((w + 540) % 360) - 180).toFixed(2), maxlon: (((w + 540) % 360) - 180 + (e - w)).toFixed(2) };
+    const key = Object.values(q).join(",");
+    if (key === lastKey) return;
+    lastKey = key;
+    const my = ++seq;
+    let geo;
+    try { geo = await api(`/api/airspace/bbox?${new URLSearchParams(q)}`); } catch { return; }
+    if (my !== seq) return;
+    layer.clearLayers();
+    if (!geo.features.length) { msg(geo.too_wide ? "zoome pour les voir" : "aucune donnée ici (pont + Little Navmap)"); return; }
+    msg("");
+    const shift = Math.round((m.getCenter().lng - (+q.minlon + +q.maxlon) / 2) / 360) * 360;
+    // les grands espaces d'abord, les petits (CTR) par-dessus pour rester cliquables
+    const isBig = (f) => { const c = f.geometry.coordinates[0], xs = c.map((x) => x[0]), ys = c.map((x) => x[1]);
+      return Math.max(...xs) - Math.min(...xs) > 4 || Math.max(...ys) - Math.min(...ys) > 3; };
+    geo.features.sort((a, b2) => "GFEDCBA".indexOf(a.properties.cls) - "GFEDCBA".indexOf(b2.properties.cls));
+    L.geoJSON(geo, {
+      pane: "airspace",
+      coordsToLatLng: (c) => L.latLng(c[1], c[0] + shift),
+      style: (f) => {
+        const st = AS_STYLE[f.properties.cls] || AS_STYLE.G, big = isBig(f);
+        return { color: st.color, weight: big ? 1 : 1.6, opacity: big ? 0.55 : 0.85, fillColor: st.color, fillOpacity: big ? 0 : 0.07,
+          dashArray: "RPQE".includes(f.properties.cls) ? "5 4" : null, interactive: !big };
+      },
+      onEachFeature: (f, l) => {
+        if (isBig(f)) return;               // les très grands espaces (régions, FIR) : contour seul, pas d'infobulle partout
+        const p = f.properties, st = AS_STYLE[p.cls] || AS_STYLE.G;
+        l.bindTooltip(`<b data-notr>${esc(p.name)}</b><br><span>${esc(st.label)}</span><br><span>${esc(p.limits)}</span>${p.freq ? `<br><span data-notr>${esc(p.freq_name || "")} ${p.freq.toFixed(3)}</span>` : ""}`, { sticky: true });
+      },
+    }).addTo(layer);
+  }
+  const later = () => { clearTimeout(timer); timer = setTimeout(refresh, 350); };
+  m.on("moveend zoomend", later);
+  later();
+  return { layer, refresh: () => { lastKey = ""; refresh(); } };
+}
+
 function paintVisited(m, isoSet) {
   m._visited = isoSet;
   if (!m._worldLayers) return;
@@ -177,6 +245,7 @@ function paintVisited(m, isoSet) {
 const map = L.map("map", { worldCopyJump: true, zoomControl: false, minZoom: 2 }).setView([35, 5], 3);
 L.control.zoom({ position: "topright" }).addTo(map);
 setupBasemap(map, { control: true });
+airspaceOverlay(map, { storeKey: "airspaceMain", position: "topright" });
 const flightLayer = L.layerGroup().addTo(map);
 const airportLayer = L.layerGroup().addTo(map);
 const liveLayer = L.layerGroup().addTo(map);
@@ -800,6 +869,7 @@ async function initPlanner() {
   if (!planMap) {
     planMap = L.map("plan-map", { worldCopyJump: true, minZoom: 2 }).setView([46, 5], 4);
     setupBasemap(planMap, { control: true });
+    airspaceOverlay(planMap, { minZoom: 5, storeKey: "airspacePlan" });
     planLayer = L.layerGroup().addTo(planMap);
   } else {
     setTimeout(() => planMap.invalidateSize(), 50);
@@ -1041,6 +1111,7 @@ function renderPlanPanel(changes = []) {
       <div><span>Cap initial</span><b>${String(opt.course).padStart(3, "0")}°</b></div>
     </div>
     ${verticalBlock(opt.vertical, r.arrival.code)}
+    ${airspaceBlock(opt.airspaces)}
     <div class="muted" style="font-size:12px">${esc(opt.rule)} · marge de ${fmtNum(opt.margin_ft)} ft au-dessus du point le plus haut à ±5 NM de la route.</div>
     ${warns.length ? warns.map((w) => `<div class="warn">⚠ ${esc(w)}</div>`).join("") : '<div class="okmsg">✓ Relief, pistes et météo compatibles avec ce vol.</div>'}
     <div class="chart-box" style="height:170px"><canvas id="ch-route"></canvas></div>
@@ -1097,6 +1168,26 @@ function verticalBlock(v, arrCode) {
         Repère : pour une pente de 3°, taux ≈ vitesse sol × 5 ; ici ${d.gs_kt} kt × ${String(Math.round(d.gradient_ft_nm / 6) / 10).replace(".", DEC)} ≈ ${fmtNum(d.vs_fpm)} ft/min. Avec du vent arrière, commence un peu plus tôt.</small></div></div>
     <div class="muted" style="font-size:11.5px">Repères calculés sans vent pour un profil standard. Sur VATSIM, la descente se fait quand le contrôleur l'autorise : demande-la un peu avant le T/D (« request descent »).</div>
   </div>`;
+}
+
+/* ---------- espaces aériens traversés : classe, limites, et réglage radio à prévoir */
+function airspaceBlock(a) {
+  if (!a) return "";
+  if (!a.available || !a.segments || !a.segments.length) {
+    return `<div class="sec">Espaces aériens</div><div class="muted" style="font-size:12px;margin-bottom:8px">${a && a.available === false && !a.error
+      ? "Pas encore de données : elles arrivent avec le pont quand Little Navmap est installé (classes A à G, zones réglementées)."
+      : "Aucun espace aérien connu sur cette route."}</div>`;
+  }
+  const rows = a.segments.map((sg) => {
+    const sp = sg.space, alt = sg.alt_min === sg.alt_max ? ftFmt(sg.alt_min) : `${ftFmt(sg.alt_min)} à ${ftFmt(sg.alt_max)}`;
+    const radio = sp && sp.freq ? ` · <b><span data-notr>${esc(sp.freq_name || "")}</span> ${sp.freq.toFixed(3)}</b>` : sg.cls === "G" ? " · <b>UNICOM 122.800</b>" : "";
+    const spec = (sg.special || []).map((x) => `<div class="as-sp">⚠ <span data-notr>${esc(x.name)}</span> (<span>${esc(x.limits)}</span>)</div>`).join("");
+    return `<div class="as-row"><span class="as-badge ${sg.cls}">${sg.cls}</span><div>
+      <b>${sp ? `<span data-notr>${esc(sp.name)}</span>` : "<span>Hors espace contrôlé</span>"}</b> <span class="muted">· ${fmtNum(Math.round(sg.from_nm))} → ${fmtNum(Math.round(sg.to_nm))} NM · <span>${alt}</span>${sp ? ` · <span>limites</span> <span>${esc(sp.limits)}</span>` : ""}</span>${radio}
+      <small>${esc(sg.advice.text)}</small>${spec}</div></div>`;
+  }).join("");
+  return `<div class="sec">Espaces aériens traversés</div><div class="as-list">${rows}</div>
+    <div class="muted" style="font-size:11.5px;margin-bottom:8px">${esc(a.note || "")}</div>`;
 }
 
 function verticalMarkers(v, layer, ref) {
@@ -1375,6 +1466,7 @@ function renderOfp(r) {
       <div><span>Cap initial</span><b>${String(r.course).padStart(3, "0")}°</b></div>
     </div>
     ${verticalBlock(r.vertical, r.dest)}
+    ${airspaceBlock(r.airspaces)}
     ${warnHtml}
     <div class="chart-box" style="height:170px"><canvas id="ch-route"></canvas></div>
     <div style="max-height:220px;overflow:auto"><table class="wps"><thead><tr><th>Point</th><th>Via</th><th>Alt.</th><th class="num">Branche</th><th class="num">Route</th></tr></thead><tbody>${rows}</tbody></table></div>

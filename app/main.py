@@ -17,7 +17,7 @@ from fastapi import Body, FastAPI, File, HTTPException, Query, Request, UploadFi
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import aircraft, airports, copilot, db, flights, fpl, situation, navdb, navplan, planner, sim, sync, terrain, vatsim, weather
+from . import aircraft, airports, airspace, copilot, db, flights, fpl, situation, navdb, navplan, planner, sim, sync, terrain, vatsim, weather
 
 def _read_version():
     """Numéro de version : fichier VERSION à la racine du dépôt (le même que le tag vX.Y sur GitHub)."""
@@ -41,6 +41,7 @@ BRIDGE = os.path.join(os.path.dirname(os.path.dirname(__file__)), "bridge", "msf
 async def lifespan(app):
     db.init()
     navdb.init()
+    airspace.init()
     airports.load()
     airports.set_extra(_extra_airports())
     tasks = [] if os.environ.get("DISABLE_BACKGROUND") else sync.start_background()
@@ -605,9 +606,15 @@ def fpl_parse(body: dict = Body(...)):
 
 @app.get("/api/flight/situation")
 async def flight_situation(lat: float, lon: float, alt: float = 0, ground: bool = False, rules: str = "IFR",
-                           dep: str = "", arr: str = "", phase: str = ""):
-    """Copilote : qui contacter maintenant, fréquence, transpondeur, et terrains autour de l'avion."""
-    return await situation.situation(lat, lon, alt, ground, rules.upper(), dep.upper(), arr.upper(), phase)
+                           dep: str = "", arr: str = "", phase: str = "", hdg: float = 0, gs: float = 0, vs: float = 0,
+                           agl: float | None = None):
+    """Copilote : qui contacter maintenant, fréquence, transpondeur, espace aérien et terrains autour de l'avion."""
+    out = await situation.situation(lat, lon, alt, ground, rules.upper(), dep.upper(), arr.upper(), phase)
+    try:
+        out["airspace"] = situation.airspace_info(lat, lon, alt, ground, rules.upper(), hdg, gs, vs, agl, out)
+    except Exception as e:                      # données d'espaces aériens absentes ou inattendues
+        out["airspace"] = {"available": False, "error": str(e)}
+    return out
 
 
 @app.get("/api/weather")
@@ -918,7 +925,31 @@ def nav_requests(source: str = ""):
     navdb.set_meta(bridge_seen=int(time.time()), bridge_source=source or "?")
     m = navdb.meta()
     return {"airports": navdb.pending(), "airways_version": m.get("airways_version"),
-            "unknown_airports": _unknown_airports()}
+            "airspace_version": m.get("airspace_version"), "unknown_airports": _unknown_airports()}
+
+
+@app.post("/api/nav/airspaces")
+async def nav_airspaces(request: Request):
+    raw = await request.body()
+    if request.headers.get("content-encoding") == "gzip" or raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    body = json.loads(raw)
+    n = airspace.store(body.get("rows") or [], body.get("source") or "?", body.get("version") or str(int(time.time())))
+    return {"ok": True, "count": n}
+
+
+@app.get("/api/airspace/bbox")
+def airspace_bbox(minlat: float, maxlat: float, minlon: float, maxlon: float, classes: str = ""):
+    """Contours des espaces aériens visibles sur la carte (GeoJSON)."""
+    if maxlat - minlat > 12 or maxlon - minlon > 18:
+        return {"type": "FeatureCollection", "features": [], "too_wide": True}
+    cls = set(classes.upper().replace(",", "")) if classes else None
+    return airspace.bbox_geojson(minlat, maxlat, minlon, maxlon, cls)
+
+
+@app.get("/api/airspace/status")
+def airspace_status():
+    return airspace.status()
 
 
 @app.post("/api/nav/airport_info")

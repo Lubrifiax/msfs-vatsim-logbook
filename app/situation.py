@@ -11,7 +11,7 @@ import time
 
 import httpx
 
-from . import airports, vatsim
+from . import airports, airspace, vatsim
 from .flights import gc_distance
 
 TRANSCEIVERS_URL = "https://data.vatsim.net/v3/transceivers-data.json"
@@ -191,4 +191,35 @@ async def situation(lat, lon, alt_ft, on_ground, rules="IFR", dep="", arr="", ph
             seen.add(a["code"])
             apts.append(a)
     out["airports"] = [airports.public(a) | {"distance_nm": round(gc_distance(lat, lon, a["lat"], a["lon"]), 1)} for a in apts]
+    return out
+
+
+def airspace_info(lat, lon, alt_ft, on_ground, rules, hdg, gs, vs, agl, sit):
+    """Classe de l'espace où se trouve l'avion, la prochaine droit devant, et le réglage radio qui va avec."""
+    if not airspace.status()["count"]:
+        return {"available": False, "why": "Espaces aériens pas encore reçus : lance le pont avec Little Navmap installé."}
+    if not airspace.has_data(lat, lon):
+        return {"available": False, "why": "Pas d'espace aérien connu dans cette région."}
+    ground = (alt_ft - agl) if agl is not None else 0
+    here, nxt = airspace.lookahead(lat, lon, alt_ft, hdg, gs, 0 if on_ground else vs, rules, ground)
+    if on_ground:
+        nxt = None                              # au sol, le cap ne dit rien de la route qui suivra
+    out = {"available": True, "current": {**here, "advice": airspace.advice(here["cls"], rules)}, "next": nxt,
+           "note": airspace.VATSIM_NOTE}
+    # réglage radio conseillé pour l'espace qui compte (le prochain s'il est proche et plus contraignant)
+    target = nxt if nxt and nxt["in_min"] <= 4 and airspace.RANK.get(nxt["cls"], 9) < airspace.RANK.get(here["cls"], 9) else here
+    adv = airspace.advice(target["cls"], rules)
+    space = target.get("space") or {}
+    ctl = sit.get("contact") or sit.get("optional")
+    if adv["contact"] and ctl:
+        radio = {"frequency": ctl.get("frequency"), "name": ctl.get("name") or ctl.get("callsign"),
+                 "why": f"Contrôleur VATSIM en ligne pour cet espace : appelle-le{' avant d’y entrer' if target is nxt else ''}."}
+    elif adv["contact"] and space.get("freq"):
+        radio = {"frequency": f"{space['freq']:.3f}", "name": space.get("freq_name") or space.get("name"),
+                 "why": "Fréquence publiée de l'espace. Personne n'est connecté sur VATSIM : reste en auto-information sur 122.800 tant qu'aucun contrôleur n'apparaît."}
+    else:
+        adv_r = sit.get("advisory") or {}
+        radio = {"frequency": adv_r.get("frequency") or "122.800", "name": adv_r.get("name") or "UNICOM",
+                 "why": "Pas de contact obligatoire ici : annonce tes intentions en auto-information."}
+    out["radio"] = {**radio, "for": target["cls"], "squawk": (sit.get("transponder") or {}).get("code")}
     return out

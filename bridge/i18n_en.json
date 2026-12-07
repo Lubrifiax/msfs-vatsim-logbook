@@ -164,5 +164,9 @@
 "kt sol": "kt ground",
 "envoi OK": "sent OK",
 "carnet injoignable": "logbook unreachable",
-"toucher": "touchdown"
+"toucher": "touchdown",
+"Lecture des espaces aériens (classes A à G) dans Little Navmap…": "Reading airspace (classes A to G) from Little Navmap…",
+"Envoi de {0} espaces aériens au carnet…": "Sending {0} airspaces to the logbook…",
+"Espaces aériens envoyés ({0}).": "Airspace sent ({0}).",
+"Aucun espace aérien lisible dans la base Little Navmap.": "No readable airspace in the Little Navmap database."
 }

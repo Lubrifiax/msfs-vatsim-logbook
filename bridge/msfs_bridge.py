@@ -285,6 +285,17 @@ def nav_loop(base, lnm_path=None, once=False, verbose=True):
                 ui.ok(f"Voies aériennes envoyées ({len(rows):,} segments).".replace(",", " "))
             elif lnm and verbose and once:
                 ui.ok("Voies aériennes déjà à jour dans le carnet.")
+            if lnm and req.get("airspace_version") != lnm.version():
+                with ui.Spinner("Lecture des espaces aériens (classes A à G) dans Little Navmap…"):
+                    spaces = lnm.airspaces()
+                if spaces:
+                    with ui.Spinner(f"Envoi de {len(spaces):,} espaces aériens au carnet…".replace(",", " ")):
+                        _http(base, "/api/nav/airspaces", {"source": lnm.LABEL, "version": lnm.version(), "rows": spaces},
+                              gz=True, timeout=300)
+                    ui.ok(f"Espaces aériens envoyés ({len(spaces):,}).".replace(",", " "))
+                else:
+                    _http(base, "/api/nav/airspaces", {"source": lnm.LABEL, "version": lnm.version(), "rows": []})
+                    ui.info("Aucun espace aérien lisible dans la base Little Navmap.")
             wanted = req.get("airports") or []
             if not wanted and verbose and once:
                 ui.ok("Aucune procédure demandée pour l'instant (elles sont envoyées dès que tu planifies un vol).")

@@ -20,13 +20,15 @@ No account, no cloud, no subscription: everything stays on your machine. The int
 - Live weather, recommended runway for the wind, terrain check and safe altitude.
 - Top of climb / top of descent on the map, with the rate to fly.
 - Real SIDs, STARs and approaches from MSFS (through the bridge and Little Navmap), airway routing.
-- ICAO flight plan ready to paste into VATSIM's filing page.
+- Airspace classes (A to G, restricted areas) crossed by the route, with the radio to plan for each, drawn on every map (needs Little Navmap).
+- ICAO flight plan ready to file on VATSIM, or opened pre-filled in VATSIM's form.
 - "Where to fly now?": airports with controllers online.
 
 **In flight (on a tablet next to you)**
 - Automatic flight phase detection, matching checklists and reminders (altimeter in hPa and inHg, lights, 250 kt below FL100, gear, descent, fuel).
 - Terrain map with nearby runways, and a warning if the arrival runway is short, unpaved or unlit.
 - Frequency to call, transponder code for the country, and the exact phrase to say. UNICOM when nobody controls the area.
+- The airspace class you are in and the next one ahead, with what it requires (clearance, radio contact).
 
 **Radio help**
 - Live transcription of what controllers say, on your PC with Whisper, listening to vPilot only. Each message is explained with the readback to give.
@@ -66,7 +68,7 @@ Click **PC program** at the top right of the logbook. The ZIP downloads in the i
 
 On first launch it checks for Python (and installs it with winget if missing), then installs the Python libraries for your Windows account. **No administrator rights** are requested, unless Flight Simulator itself runs as administrator (a SimConnect rule). All files are plain text, open them with Notepad to see what they do.
 
-Optional: with [Little Navmap](https://albar965.github.io/littlenavmap.html) and its MSFS database, the bridge also sends SIDs, STARs, approaches and airways without the simulator running.
+Optional: with [Little Navmap](https://albar965.github.io/littlenavmap.html) and its MSFS database, the bridge also sends SIDs, STARs, approaches, airways and airspace boundaries without the simulator running.
 
 If something doesn't work, **Settings › Check my setup** tests every link and tells you what to fix.
 

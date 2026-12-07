@@ -306,6 +306,7 @@ function renderRadio() {
     <div class="muted" style="font-size:12px;margin-bottom:10px">Indicatif radio : <b style="color:var(--text)">${esc(ctx.cs.full)}</b>${ctx.cs.sayFull ? ` (« ${esc(ctx.cs.sayFull)} »)` : ""}${ctx.cs.short !== ctx.cs.full ? ` · forme courte après le premier contact : <b style="color:var(--text)">${esc(ctx.cs.short)}</b>${ctx.cs.sayShort ? ` (« ${esc(ctx.cs.sayShort)} »)` : ""}` : ""}.
       Les chiffres se disent un par un (piste 27L = « two seven left », 9 = « niner »). En anglais partout sur VATSIM ; le français est accepté sur les terrains français.</div>
     <div class="online">${onlineBox(r.departure, onD)}${onlineBox(r.arrival, onA)}</div>
+    ${typeof airspaceBlock === "function" ? airspaceBlock(opt.airspaces).replace("Espaces aériens traversés", "Espaces aériens traversés · réglages radio à prévoir") : ""}
     <div class="radio-legend"><span><mark class="ex">en violet</mark> = exemple : écoute la vraie valeur donnée par le contrôleur</span><span>🟧 toi</span><span>🟦 contrôleur</span><span>🟩 ta collation (ce que tu répètes)</span></div>
     ${phases.map((p, i) => `<details class="phase" ${i < 2 ? "open" : ""}><summary><b>${esc(p.title)}</b>${stn(p.station)}</summary><div class="inner">
       ${p.me ? sayBox("me", "Toi", p.me) : ""}${p.atc ? sayBox("atc", "Contrôleur (exemple)", p.atc) : ""}${p.rb ? sayBox("rb", "Ta collation", p.rb) : ""}

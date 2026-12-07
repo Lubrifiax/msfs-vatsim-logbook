@@ -1,6 +1,6 @@
 /* Carnet de vol : l'interface reste disponible même si le serveur répond lentement.
    Les données (/api) ne sont jamais mises en cache : elles viennent toujours du serveur. */
-const CACHE = "carnet-v11-7";
+const CACHE = "carnet-v1-3";
 const SHELL = ["/", "/static/style.css", "/static/i18n.js", "/static/i18n-en.js", "/static/app.js", "/static/radio.js", "/static/listen.js", "/static/copilot.js", "/static/learn.js", "/static/fplan.js",
   "/static/vendor/leaflet.js", "/static/vendor/leaflet.css", "/static/vendor/chart.umd.js", "/static/vendor/topojson-client.min.js"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });

@@ -215,6 +215,9 @@ def parse(text):
          "departure": dep, "offblock": off, "altitude": alt, "airspeed": speed_kt, "arrival": arr, "alternate": altn,
          "enroute": ete, "endurance": em.group(1) if em else "", "route": route.strip(), "other": other, "voice": "Voice",
          "level": level, "flight_type": it8[1:2] or "S"}
+    for k in ("offblock", "enroute", "endurance"):            # toujours 4 chiffres (HHMM)
+        dg = re.sub(r"\D", "", f[k] or "")
+        f[k] = dg[-4:].zfill(4) if dg else ""
     f["text"] = "(FPL-" + m.group(1).strip() + ")"
     return f
 

@@ -22,7 +22,7 @@ function hhmm4(v, isClock = true) {
   else {
     const d = s.replace(/\D/g, "");
     if (!d) return "";
-    if (d.length <= 2) { h = +d; m = 0; } else { const x = d.slice(-4).padStart(4, "0"); h = +x.slice(0, 2); m = +x.slice(2); }
+    if (d.length <= 2) { h = +d; m = 0; if (!isClock && h > 12) { m = h; h = 0; } } else { const x = d.slice(-4).padStart(4, "0"); h = +x.slice(0, 2); m = +x.slice(2); }
   }
   if (m > 59) { h += Math.floor(m / 60); m %= 60; }
   if (isClock) h %= 24;
@@ -72,12 +72,16 @@ function renderFpl() {
   f.endurance = hhmm4(f.endurance, false);
   f.text = fplText(f);
   const val = (k) => k === "rules" ? f.rules : k === "wake" ? `${f.wake} · ${WAKE_TXT[f.wake] || ""}` : f[k];
-  const rows = FPL_ORDER.map(([k, en, fr]) => `<tr><th>${en}<small>${fr}</small></th><td class="mono">${esc(String(val(k) ?? "")) || '<span class="muted">vide</span>'}</td><td>${copyBtn(k === "wake" ? f.wake : f[k])}</td></tr>`).join("");
+  const dur = (k) => (k === "enroute" || k === "endurance") && /^\d{4}$/.test(f[k] || "") ? ` <span class="muted">· ${+f[k].slice(0, 2)} h ${f[k].slice(2)}</span>`
+    : k === "offblock" && /^\d{4}$/.test(f[k] || "") ? ` <span class="muted">· ${f[k].slice(0, 2)}:${f[k].slice(2)} UTC</span>` : "";
+  const rows = FPL_ORDER.map(([k, en, fr]) => `<tr><th>${en}<small>${fr}</small></th><td class="mono">${esc(String(val(k) ?? "")) || '<span class="muted">vide</span>'}${dur(k)}</td><td>${copyBtn(k === "wake" ? f.wake : f[k])}</td></tr>`).join("");
+  const vatUrl = `https://my.vatsim.net/pilots/flightplan?${new URLSearchParams({ raw: f.text.replace(/\s*\n\s*/g, " "), ...(f.endurance ? { fuel_time: f.endurance } : {}) })}`;
   const other = Object.entries(f.other).filter(([, v]) => v).map(([k, v]) => `<tr><th>${k}</th><td class="mono">${esc(v)}</td><td>${copyBtn(v)}</td></tr>`).join("");
   $("#fpl-body").innerHTML = `
     <h2>Plan de vol OACI · ${esc(f.departure)} → ${esc(f.arrival)}</h2>
     <p class="muted" style="margin:0 0 12px">À déposer sur <a href="https://my.vatsim.net/pilots/flightplan" target="_blank" rel="noopener">my.vatsim.net › File Flight Plan</a> avant de te connecter${f.source ? ` · source : ${esc(f.source)}` : ""}.
-      Si la page propose d'importer un plan OACI, colle le texte complet ; sinon, recopie les champs ci-dessous, dans le même ordre que la page.</p>
+      Le plus simple : le bouton ci-dessous ouvre le formulaire VATSIM déjà rempli (heures comprises). Sinon, colle le texte complet dans « Import ICAO FPL » ou recopie les champs, dans le même ordre que la page.</p>
+    <p style="margin:0 0 12px"><a class="btn primary" id="fpl-vatsim" href="${esc(vatUrl)}" target="_blank" rel="noopener">Ouvrir le formulaire VATSIM pré-rempli</a></p>
     <div class="fpl-edit">
       <label>Indicatif<input id="fe-cs" class="mono up" value="${esc(f.callsign)}" maxlength="10"></label>
       <label>Départ (UTC)<input id="fe-off" class="mono" value="${esc(f.offblock)}" maxlength="4" inputmode="numeric"></label>
@@ -90,7 +94,7 @@ function renderFpl() {
     <table class="fpl-table"><tbody>${rows}</tbody></table>
     ${other ? `<h3>Other Details (champ 18)</h3><table class="fpl-table"><tbody>${other}</tbody></table>` : ""}
     <h3>Voice Rules</h3><p style="margin:0 0 8px"><b>Voice</b> : tu parles et tu écoutes à la radio (le plus courant). <b>Receive</b> : tu écoutes mais réponds par écrit. <b>Text</b> : tout par écrit.</p>
-    <div class="tip">Astuce débutant : ajoute <b>NEW PILOT</b> dans les remarques. Les contrôleurs sauront que tu débutes et parleront un peu plus lentement. Vérifie l'heure de départ : elle est en UTC (heure française moins ${new Date().getTimezoneOffset() === -120 ? "2" : "1"} h).</div>`;
+    <div class="tip">Astuce débutant : ajoute <b>NEW PILOT</b> dans les remarques. Les contrôleurs sauront que tu débutes et parleront un peu plus lentement. Les heures s'écrivent toujours sur 4 chiffres (HHMM) : 0055 pour 55 minutes, 0130 pour 1 h 30. Si un champ de VATSIM affiche 55 ou 130 après un collage, retape les 4 chiffres avant de déposer. Vérifie aussi l'heure de départ : elle est en UTC (heure française moins ${new Date().getTimezoneOffset() === -120 ? "2" : "1"} h).</div>`;
   $$("#fpl-body [data-copy]").forEach((b) => b.onclick = async (e) => {
     e.stopPropagation();
     if (await copyText(b.dataset.copy)) {

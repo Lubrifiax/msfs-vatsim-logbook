@@ -125,6 +125,76 @@ class LittleNavmap:
              "JOIN waypoint wt ON wt.waypoint_id = a.to_waypoint_id")
         return [list(r) for r in self.db.execute(q)]
 
+    AIRSPACE_TYPES = ("CA", "CB", "CC", "CD", "CE", "CF", "CG", "T", "MCTR", "TRSA", "R", "P", "DA")
+
+    def airspaces(self, tolerance=0.004):
+        """Espaces aériens (classes A à G, zones de tour, zones réglementées), contours simplifiés."""
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(boundary)")}
+        if not {"type", "geometry", "min_altitude", "max_altitude"} <= cols:
+            return []
+        q = ("SELECT type, name, com_frequency, com_name, min_altitude, min_altitude_type, max_altitude, max_altitude_type, "
+             "min_laty, max_laty, min_lonx, max_lonx, geometry FROM boundary WHERE type IN (%s)"
+             % ",".join("?" * len(self.AIRSPACE_TYPES)))
+        out = []
+        for r in self.db.execute(q, self.AIRSPACE_TYPES):
+            pts = decode_geometry(r["geometry"], (r["min_laty"], r["max_laty"], r["min_lonx"], r["max_lonx"]))
+            if len(pts) < 3:
+                continue
+            pts = simplify(pts, tolerance)
+            flat = []
+            for lon, lat in pts:
+                flat += [round(lon, 4), round(lat, 4)]
+            out.append([r["type"], r["name"], r["com_frequency"], r["com_name"], r["min_altitude"], r["min_altitude_type"],
+                        r["max_altitude"], r["max_altitude_type"], flat])
+        return out
+
+
+def decode_geometry(blob, box=None):
+    """Contour Little Navmap : QDataStream (gros-boutiste) = quint32 nombre de points, puis lon, lat en float32.
+    On vérifie la cohérence avec le rectangle englobant ; sinon on essaie petit-boutiste et double précision."""
+    if not blob or len(blob) < 4:
+        return []
+    for order, size, fmt in ((">", 8, "ff"), ("<", 8, "ff"), (">", 16, "dd"), ("<", 16, "dd")):
+        n = struct.unpack(order + "I", blob[:4])[0]
+        if n < 3 or 4 + n * size > len(blob) or 4 + n * size < len(blob) - 16:
+            continue
+        vals = struct.unpack(order + fmt * n, blob[4:4 + n * size])
+        pts = list(zip(vals[0::2], vals[1::2]))
+        if box and box[0] is not None:
+            la0, la1, lo0, lo1 = box
+            if not all(la0 - 0.2 <= la <= la1 + 0.2 and lo0 - 0.2 <= lo <= lo1 + 0.2 for lo, la in pts):
+                continue
+        elif not all(-180 <= lo <= 180 and -90 <= la <= 90 for lo, la in pts):
+            continue
+        return pts
+    return []
+
+
+def simplify(pts, tol):
+    """Douglas-Peucker itératif (degrés) : garde la forme, divise le volume envoyé."""
+    if len(pts) <= 8:
+        return pts
+    keep = [False] * len(pts)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(pts) - 1)]
+    while stack:
+        a, b = stack.pop()
+        ax, ay = pts[a]
+        bx, by = pts[b]
+        dx, dy = bx - ax, by - ay
+        norm = (dx * dx + dy * dy) ** 0.5
+        best, idx = 0.0, None
+        for i in range(a + 1, b):
+            px, py = pts[i]
+            d = abs(dy * px - dx * py + bx * ay - by * ax) / norm if norm else ((px - ax) ** 2 + (py - ay) ** 2) ** 0.5
+            if d > best:
+                best, idx = d, i
+        if idx is not None and best > tol:
+            keep[idx] = True
+            stack += [(a, idx), (idx, b)]
+    out = [p for p, k in zip(pts, keep) if k]
+    return out if len(out) >= 3 else pts
+
 
 # ======================================================================= SimConnect direct (expérimental)
 RECV_ID_FACILITY_DATA = 28
