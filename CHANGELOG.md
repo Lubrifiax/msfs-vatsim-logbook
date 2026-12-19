@@ -6,6 +6,11 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.4.1
+
+- In flight, when no plan was prepared for the departure airport, the taxi chart picks the runway facing the
+  wind as the default destination.
+
 ## 1.4
 
 - Taxi charts for every airport, drawn from real-world OpenStreetMap data: runways at their real width with

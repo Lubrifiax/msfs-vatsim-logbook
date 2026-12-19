@@ -53,3 +53,5 @@ Destination de roulage manquante.	Missing taxi destination.
 Pas de chemin continu sur le plan OpenStreetMap entre ces deux points (taxiways non reliés).	No continuous path on the OpenStreetMap chart between these two points (taxiways not connected).
 Roule via {0} jusqu'au poste {1}.	Taxi via {0} to stand {1}.
 Roule via {0} jusqu'au poste {1} ; tu traverses {2} : attends l'autorisation avant chaque piste.	Taxi via {0} to stand {1}; you cross {2}: wait for clearance before each runway.
+Plan d'exemple simplifié (démo). Une fois installée, l'appli charge le vrai plan de l'aéroport depuis OpenStreetMap.	Simplified sample chart (demo). Once installed, the app loads the airport's real chart from OpenStreetMap.
+Dans la démo, les plans de roulage existent pour LFPG et LFMN. L'appli installée télécharge celui de n'importe quel aéroport.	In the demo, taxi charts exist for LFPG and LFMN. The installed app downloads the chart of any airport.

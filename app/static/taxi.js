@@ -187,7 +187,8 @@ function taxiSide(tc, st) {
   const r = st.route;
   return `
     <h3 style="margin:0 0 2px"><span class="mono">${esc(d.code)}</span> · ${esc(d.name || "")}</h3>
-    <div class="muted" style="font-size:12px;margin-bottom:8px">Plan réel OpenStreetMap · ${fmtNum(d.taxiways.length)} voies, ${fmtNum(stands.length)} postes${d.runways.length ? "" : " · pistes non cartographiées"}</div>
+    <div class="muted" style="font-size:12px;margin-bottom:8px">${d.source === "OpenStreetMap" ? `Plan réel OpenStreetMap · ${fmtNum(d.taxiways.length)} voies, ${fmtNum(stands.length)} postes${d.runways.length ? "" : " · pistes non cartographiées"}`
+      : "Plan d'exemple simplifié (démo). Une fois installée, l'appli charge le vrai plan de l'aéroport depuis OpenStreetMap."}</div>
     ${here ? `<div class="tx-here">${here}</div>` : ""}
     <div class="tx-form">
       ${st.hasPlane ? "" : `<label>Départ du poste <select data-tx="from"><option value="">—</option>${stands.map((s) => `<option ${s.ref === st.fromStand ? "selected" : ""}>${esc(s.ref)}</option>`).join("")}</select></label>`}
@@ -326,8 +327,16 @@ async function updateFlyTaxi(c) {
       await txFly.tc.load(code);
       txFly.code = code;
       // départ : piste conseillée ; arrivée : on laisse choisir le poste
-      const atDep = code === (typeof flyDep === "function" ? flyDep() : "");
-      const rec = atDep ? (typeof plan !== "undefined" && plan && plan.rw && plan.rw.departure) || "" : "";
+      // au départ (pas encore décollé) : piste du plan préparé, sinon celle qui fait face au vent
+      const departing = !cop.airborne;
+      const planned = typeof plan !== "undefined" && plan && plan.rw && plan.dep === code ? plan.rw.departure : "";
+      const wx = c.st && c.st.wx;
+      let rec = departing ? planned || "" : "";
+      if (departing && !rec && wx && wx.wind_kt >= 3) {
+        const ids = txFly.tc.runwayIdents().filter((x) => /^\d/.test(x));
+        ids.sort((a, b) => Math.abs(((parseInt(a, 10) * 10 - wx.wind_dir) + 540) % 360 - 180) - Math.abs(((parseInt(b, 10) * 10 - wx.wind_dir) + 540) % 360 - 180));
+        rec = ids[0] || "";
+      }
       txFly.st = { to: rec ? `rw:${rec}` : "", recommended: rec, route: null, recalc: !!rec, where: null };
       txFly.tc.follow = true;
     } catch (e) {
