@@ -885,3 +885,12 @@ html[lang="en"] .say-item .fr { display: none; }
   .live-pill .txt { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #live-pill:not(.on) .txt, .atc .txt { display: none; }
 }
+/* En vol : carte de situation et colonne radio + checklist à parts égales ; les autres cartes en grille dessous */
+.fly-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.fly-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.fly-cols { grid-template-columns: minmax(0, 1fr); }
+.fly-cols > #fly-left { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; align-items: start; }
+@media (min-width: 1600px) { .fly-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (min-width: 2200px) { .fly-cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1100px) { .fly-main { grid-template-columns: minmax(0, 1fr); } .fly-cols > #fly-left { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 1101px) { .fly-mapcard { position: sticky; top: 12px; z-index: 1; } }

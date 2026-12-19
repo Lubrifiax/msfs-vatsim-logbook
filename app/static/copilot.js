@@ -321,10 +321,10 @@ function flySkeleton(box) {
         <div id="fly-map"></div>
         <div id="fly-rwy"></div>
       </div>
-      <div class="card" id="fly-radio"></div>
+      <div class="fly-side"><div class="card" id="fly-radio"></div><div class="card checklist" id="fly-check"></div></div>
     </div>
     <div class="card fly-taxi" id="fly-taxi" hidden></div>
-    <div class="fly-cols"><div id="fly-left"></div><div class="card checklist" id="fly-check"></div></div>
+    <div class="fly-cols"><div id="fly-left"></div></div>
   </div>`;
   const inp = $("#fly-dest input");
   inp.value = copDest();

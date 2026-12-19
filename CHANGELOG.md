@@ -6,6 +6,12 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.5.3
+
+- In flight: the checklist moves up, right under "Radio and settings"; the "Situation" map now takes half
+  the width and stays in view while you scroll the right-hand column. Reminders, ATC instructions and
+  the arrival briefing are laid out in a grid underneath.
+
 ## 1.5.2
 
 - In flight: the nine instrument tiles (altitude to transponder) always stay on one line on a computer,
