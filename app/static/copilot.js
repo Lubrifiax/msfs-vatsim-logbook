@@ -323,6 +323,7 @@ function flySkeleton(box) {
       </div>
       <div class="card" id="fly-radio"></div>
     </div>
+    <div class="card fly-taxi" id="fly-taxi" hidden></div>
     <div class="fly-cols"><div id="fly-left"></div><div class="card checklist" id="fly-check"></div></div>
   </div>`;
   const inp = $("#fly-dest input");
@@ -392,6 +393,7 @@ function renderFly() {
   renderLandingList();
   updateFlyMap(c);
   $("#fly-rwy").innerHTML = runwayReport(c);
+  if (typeof updateFlyTaxi === "function") updateFlyTaxi(c).catch(() => {});
 }
 
 /* ------------------------------------------------------------------ situation : qui appeler, transpondeur, phrases */

@@ -17,7 +17,7 @@ from fastapi import Body, FastAPI, File, HTTPException, Query, Request, UploadFi
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import aircraft, airports, airspace, copilot, db, flights, fpl, situation, navdb, navplan, planner, sim, sync, terrain, vatsim, weather
+from . import aircraft, airports, airspace, copilot, db, taxi, flights, fpl, situation, navdb, navplan, planner, sim, sync, terrain, vatsim, weather
 
 def _read_version():
     """Numéro de version : fichier VERSION à la racine du dépôt (le même que le tag vX.Y sur GitHub)."""
@@ -42,6 +42,7 @@ async def lifespan(app):
     db.init()
     navdb.init()
     airspace.init()
+    taxi.init()
     airports.load()
     airports.set_extra(_extra_airports())
     tasks = [] if os.environ.get("DISABLE_BACKGROUND") else sync.start_background()
@@ -945,6 +946,38 @@ def airspace_bbox(minlat: float, maxlat: float, minlon: float, maxlon: float, cl
         return {"type": "FeatureCollection", "features": [], "too_wide": True}
     cls = set(classes.upper().replace(",", "")) if classes else None
     return airspace.bbox_geojson(minlat, maxlat, minlon, maxlon, cls)
+
+
+@app.get("/api/taxi/near")
+def taxi_near(lat: float, lon: float):
+    """Aéroport sous l'avion (moins de 6 NM), pour afficher son plan de roulage."""
+    a = airports.nearest(lat, lon, 6.0)
+    return {"code": a["code"], "name": a.get("name")} if a else {"code": None}
+
+
+@app.get("/api/taxi/{code}")
+async def taxi_chart(code: str, lat: float | None = None, lon: float | None = None, refresh: bool = False):
+    """Plan de roulage réaliste de l'aéroport (OpenStreetMap), et position de l'avion sur le tarmac."""
+    try:
+        data = await taxi.chart(code, refresh)
+    except taxi.ChartError as e:
+        raise HTTPException(502, str(e))
+    out = taxi.public(data)
+    if lat is not None and lon is not None:
+        out["where"] = taxi.where(data, (lat, lon))
+    return out
+
+
+@app.get("/api/taxi/{code}/route")
+async def taxi_route(code: str, lat: float, lon: float, runway: str = "", stand: str = "",
+                     tlat: float | None = None, tlon: float | None = None):
+    """Chemin de roulage depuis une position vers une piste (point d'arrêt), un poste ou un point."""
+    try:
+        data = await taxi.chart(code)
+        return taxi.route(data, (lat, lon), runway=runway or None, stand=stand or None,
+                          target=(tlat, tlon) if tlat is not None and tlon is not None else None)
+    except taxi.ChartError as e:
+        raise HTTPException(422, str(e))
 
 
 @app.get("/api/airspace/status")

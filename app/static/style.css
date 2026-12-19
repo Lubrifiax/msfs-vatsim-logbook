@@ -811,3 +811,36 @@ html[lang="en"] .say-item .fr { display: none; }
 .as-sp { color: #f5a524; font-size: 12px; }
 .as-now { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.03); border: 1px solid var(--line, #2a2f3a); }
 .as-now small { display: block; color: var(--muted, #9aa0aa); font-size: 12px; line-height: 1.4; }
+
+/* plans de roulage */
+.taxi-map { background: #1b2029; width: 100%; height: 100%; }
+.taxi-map .leaflet-container, .taxi-map.leaflet-container { background: #1b2029; }
+#taxi-map { position: absolute; inset: 0; }
+.tx-rwid span { position: absolute; color: #fff; font: 800 15px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .5px;
+  text-shadow: 0 0 3px #000, 0 0 2px #000; white-space: nowrap; }
+.tx-rwpick button { transform: translate(-50%, -50%); opacity: 0; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer; background: #ff4fd8; }
+.tx-rwpick button:hover { opacity: .35; }
+.tx-twlbl span, .tx-stand span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+.tx-twlbl span { background: #111; color: #f2c230; border: 1.5px solid #f2c230; font: 700 11px/1 ui-monospace, Menlo, monospace; padding: 2px 4px; border-radius: 2px; }
+.tx-twlbl.lane span { font-size: 10px; padding: 1px 3px; opacity: .85; }
+.taxi-map:not(.tx-z15) .tx-twlbl.lane, .taxi-map:not(.tx-z15) .tx-stand { display: none; }
+.taxi-map:not(.tx-z16) .tx-stand { display: none; }
+.tx-stand span { color: #e8ecf2; font: 600 10px/1 system-ui, sans-serif; text-shadow: 0 0 3px #000; margin-top: -11px; }
+.taxi-map.tx-z17 .tx-stand span { font-size: 12px; }
+.tx-planebox { background: none; border: 0; }
+.tx-plane { width: 38px; height: 38px; filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); transition: transform .4s linear; }
+.tx-route { stroke-dasharray: 14 9; animation: txdash 1.2s linear infinite; }
+@keyframes txdash { to { stroke-dashoffset: -23; } }
+.tx-here { padding: 7px 9px; border-radius: 7px; background: rgba(255,210,63,.1); border: 1px solid rgba(255,210,63,.35); margin-bottom: 8px; font-size: 13px; }
+.tx-form { display: flex; flex-direction: column; gap: 6px; }
+.tx-form label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted, #9aa0aa); }
+.tx-form select { width: 100%; }
+.tx-route-box { padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,79,216,.45); background: rgba(255,79,216,.08); margin: 6px 0; font-size: 13px; }
+.tx-route-box small { display: block; color: var(--muted, #9aa0aa); margin-top: 4px; font-size: 12px; line-height: 1.4; }
+.tx-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.tx-btns .on { outline: 1px solid #ffd23f; }
+.fly-taxi .fly-maphead { display: flex; justify-content: space-between; align-items: center; }
+.fly-taxi-wrap { display: grid; grid-template-columns: 1fr 290px; gap: 12px; }
+#fly-taxi-map { height: 430px; border-radius: 8px; overflow: hidden; }
+@media (max-width: 900px) { .fly-taxi-wrap { grid-template-columns: 1fr; } #fly-taxi-map { height: 340px; } }
+.taxi-map.tx-sat .leaflet-tile-pane { filter: brightness(.8) saturate(.85); }

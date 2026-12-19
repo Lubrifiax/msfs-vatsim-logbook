@@ -1,0 +1,55 @@
+# 1.4 : plans de roulage
+🛞 Plan de roulage	🛞 Taxi chart
+Plan de roulage	Taxi chart
+Roulage	Taxi
+Plan de roulage {0}	Taxi chart {0}
+⤢ Agrandir	⤢ Enlarge
+Ouvrir en grand	Open full size
+Chargement du plan de {0} depuis OpenStreetMap…	Loading the {0} chart from OpenStreetMap…
+Chargement du plan de {0}…	Loading the {0} chart…
+Plan réel OpenStreetMap · {0} voies, {1} postes	Real-world OpenStreetMap chart · {0} taxiways, {1} stands
+Plan réel OpenStreetMap · {0} voies, {1} postes · pistes non cartographiées	Real-world OpenStreetMap chart · {0} taxiways, {1} stands · runways not mapped
+Tu es	You are
+sur la piste {0}	on runway {0}
+au poste {0}	at stand {0}
+sur le taxiway {0}	on taxiway {0}
+Tu es sur l'aire de mouvement.	You are on the movement area.
+Départ du poste	Departing from stand
+Aller vers	Taxi to
+Pistes (point d'arrêt)	Runways (holding point)
+Postes	Stands
+Piste {0}	Runway {0}
+Piste {0} (conseillée)	Runway {0} (recommended)
+Poste {0}	Stand {0}
+Poste	Stand
+Ou clique sur un numéro de piste ou un poste sur le plan.	Or click a runway number or a stand on the chart.
+{0} m · environ {1} min de roulage à 15 kt	{0} m · about {1} min of taxi at 15 kt
+{0} m · environ {1} min de roulage à 15 kt · taxiways :	{0} m · about {1} min of taxi at 15 kt · taxiways:
+Au sol, c'est le contrôleur qui donne le chemin : suis toujours sa clairance si elle diffère.	On the ground, the controller gives the route: always follow their clearance if it differs.
+Vue satellite	Satellite view
+Vue plan	Chart view
+✈ Suivre l'avion	✈ Follow the aircraft
+Recharger depuis OpenStreetMap	Reload from OpenStreetMap
+Plan rechargé.	Chart reloaded.
+Point d'arrêt	Holding point
+Point d'arrêt {0}	Holding point {0}
+Rouler vers la piste {0}	Taxi to runway {0}
+Roule via {0} jusqu'au {1}.	Taxi via {0} to the {1}.
+Roule via {0} jusqu'au {1} ; tu traverses {2} : attends l'autorisation avant chaque piste.	Taxi via {0} to the {1}; you cross {2}: wait for clearance before each runway.
+point d'arrêt {0} de la piste {1}	holding point {0} of runway {1}
+point d'arrêt de la piste {0}	holding point of runway {0}
+poste {0}	stand {0}
+point choisi	chosen point
+les voies de circulation	the taxiways
+la piste {0}	runway {0}
+une piste	a runway
+{0} puis {1}	{0} then {1}
+Aéroport {0} inconnu.	Unknown airport {0}.
+OpenStreetMap ne répond pas ({0}). Réessaie dans une minute.	OpenStreetMap is not responding ({0}). Try again in a minute.
+Pas de taxiways cartographiés sur cet aéroport dans OpenStreetMap.	No taxiways mapped for this airport in OpenStreetMap.
+Piste {0} introuvable sur le plan.	Runway {0} not found on the chart.
+Poste {0} introuvable sur le plan.	Stand {0} not found on the chart.
+Destination de roulage manquante.	Missing taxi destination.
+Pas de chemin continu sur le plan OpenStreetMap entre ces deux points (taxiways non reliés).	No continuous path on the OpenStreetMap chart between these two points (taxiways not connected).
+Roule via {0} jusqu'au poste {1}.	Taxi via {0} to stand {1}.
+Roule via {0} jusqu'au poste {1} ; tu traverses {2} : attends l'autorisation avant chaque piste.	Taxi via {0} to stand {1}; you cross {2}: wait for clearance before each runway.

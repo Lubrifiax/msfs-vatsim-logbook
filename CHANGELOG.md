@@ -6,6 +6,21 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.4
+
+- Taxi charts for every airport, drawn from real-world OpenStreetMap data: runways at their real width with
+  numbers and threshold markings, taxiways with their names, aprons, terminals, stands and holding points.
+  A satellite view is one click away.
+- Your aircraft is shown live on the tarmac, rotated to its heading, with where you are ("on taxiway A",
+  "at stand 12", "on runway 27L").
+- Taxi route: pick a runway (holding point) or a stand, or click one on the chart, and the app draws the
+  path and writes the instruction: "Taxi via P, A, A4 to holding point A4 of runway 25L", with the
+  runways you cross, distance and taxi time. In flight the route follows the aircraft.
+- Where: "🛞 Taxi chart" buttons in planning (departure and arrival), in the radio sheet and on the map;
+  in the In flight tab the chart appears by itself on the ground and below 2,000 ft near an airport.
+- The chart is downloaded once per airport from the Overpass API and kept 30 days. Some small airfields
+  are not mapped in detail in OpenStreetMap.
+
 ## 1.3.4
 
 - VFR altitude over high terrain: the safety margin is now 1,000 ft above the highest point near the route

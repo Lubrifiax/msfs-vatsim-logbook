@@ -290,7 +290,7 @@ function drawMap() {
     if (a.country) visitedCountries.add(a.country);
     L.circleMarker([a.lat, a.lon], {
       radius: Math.min(14, 3 + Math.sqrt(n) * 2), color: "#fff", weight: 1, fillColor: COLORS.amber, fillOpacity: 0.85,
-    }).bindPopup(`<b class="mono">${esc(a.code)}</b> ${flag(a.country)}<br>${esc(a.name || "")}<br><span class="muted">${n} passage${n > 1 ? "s" : ""}</span><br><button class="btn mini" style="margin-top:6px" data-apt="${esc(a.code)}">Pistes et tour de piste</button>`)
+    }).bindPopup(`<b class="mono">${esc(a.code)}</b> ${flag(a.country)}<br>${esc(a.name || "")}<br><span class="muted">${n} passage${n > 1 ? "s" : ""}</span><br><button class="btn mini" style="margin-top:6px" data-apt="${esc(a.code)}">Pistes et tour de piste</button> <button class="btn mini" style="margin-top:6px" data-taxi="${esc(a.code)}">Plan de roulage</button>`)
       .addTo(airportLayer);
   }
   // bout de trace sans aérodrome reconnu (posé hors terrain, vol interrompu) : on marque quand même le point
@@ -926,6 +926,7 @@ function suggCard(s, dep, i) {
       <button class="btn primary" data-analyze="${esc(s.code)}">Préparer ce vol</button>
       ${s.simbrief_url ? `<a class="btn" href="${esc(s.simbrief_url)}" target="_blank" rel="noopener">SimBrief ↗</a>` : ""}
       <button class="btn" type="button" data-apt="${esc(s.code)}">Pistes</button>
+      <button class="btn" type="button" data-taxi="${esc(s.code)}">Roulage</button>
     </div></div>`;
 }
 
@@ -1029,7 +1030,8 @@ function wxBlock(blk, side, chosen) {
     ${(blk.temporary || []).length ? `<div class="wx-facts">Possible temporairement : ${blk.temporary.map((t) => `<b>${t.category}</b>${t.wspd != null ? ` ${windTxt(t)}` : ""}${t.wx ? ` ${esc(t.wx)}` : ""}${t.ceiling_ft != null ? ` plafond ${fmtNum(t.ceiling_ft)} ft` : ""}`).join(" · ")}</div>` : ""}
     ${opts ? `<div class="rwsel"><span class="muted">Piste</span><select data-rw="${side}">${opts}</select></div>` : ""}
     <div class="advice ${blk.advice.level}">${esc(blk.advice.text)}</div>
-    <div><button type="button" class="btn mini" data-apt="${esc(blk.code)}" data-aptrw="${esc(chosen || (blk.recommended ? blk.recommended.ident : ""))}">✈ Voir les pistes et le tour de piste</button></div>
+    <div><button type="button" class="btn mini" data-apt="${esc(blk.code)}" data-aptrw="${esc(chosen || (blk.recommended ? blk.recommended.ident : ""))}">✈ Voir les pistes et le tour de piste</button>
+      <button type="button" class="btn mini" data-taxi="${esc(blk.code)}" data-taxirw="${esc(side === "departure" ? (chosen || (blk.recommended ? blk.recommended.ident : "")) : "")}">🛞 Plan de roulage</button></div>
     ${blk.taf ? `<details><summary>Prévision TAF</summary><div class="raw" style="margin-top:4px">${esc(blk.taf.raw)}</div></details>` : ""}
   </div>`;
 }

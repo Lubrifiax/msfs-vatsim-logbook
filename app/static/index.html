@@ -263,6 +263,13 @@
     <button class="apt-close" id="apt-close" aria-label="Fermer">×</button>
   </div>
 </div>
+<div class="apt-modal" id="taxi-modal" hidden>
+  <div class="apt-box taxi-box" role="dialog" aria-label="Plan de roulage">
+    <div class="apt-map-wrap"><div id="taxi-map" class="taxi-map"></div></div>
+    <aside class="apt-side" id="taxi-side"></aside>
+    <button class="apt-close" id="taxi-close" aria-label="Fermer">×</button>
+  </div>
+</div>
 <div class="apt-modal" id="radio-modal" hidden>
   <div class="radio-box" role="dialog" aria-label="Fiche radio">
     <button class="apt-close" id="radio-close" aria-label="Fermer">×</button>
@@ -281,6 +288,7 @@
 <script src="/static/radio.js"></script>
 <script src="/static/listen.js"></script>
 <script src="/static/copilot.js"></script>
+<script src="/static/taxi.js"></script>
 <script src="/static/learn.js"></script>
 <script src="/static/fplan.js"></script>
 <script>if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => {});</script>

@@ -22,6 +22,7 @@ No account, no cloud, no subscription: everything stays on your machine. The int
 - Real SIDs, STARs and approaches from MSFS (through the bridge and Little Navmap), airway routing.
 - Airspace classes (A to G, restricted areas) crossed by the route, with the radio to plan for each, drawn on every map (needs Little Navmap).
 - ICAO flight plan ready to file on VATSIM, or opened pre-filled in VATSIM's form.
+- Taxi charts for any airport (real-world OpenStreetMap data) with your aircraft live on the tarmac and the taxi route to the runway or your stand.
 - "Where to fly now?": airports with controllers online.
 
 **In flight (on a tablet next to you)**

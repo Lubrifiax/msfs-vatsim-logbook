@@ -313,7 +313,7 @@ function renderRadio() {
       ${p.extra ? sayBox("atc", "Ensuite, par exemple", p.extra.atc) + sayBox("rb", "Ta collation", p.extra.rb) : ""}
       ${p.list ? p.list.map((t) => sayBox("me", "Annonce", t)).join("") : ""}
       ${p.tip ? `<div class="tip">💡 ${esc(p.tip)}</div>` : ""}
-      ${p.apt ? `<div><button class="btn mini" type="button" data-apt="${esc(p.apt)}" data-aptrw="${esc(p.rw || "")}">✈ Voir les pistes et le tour de piste</button></div>` : ""}
+      ${p.apt ? `<div><button class="btn mini" type="button" data-apt="${esc(p.apt)}" data-aptrw="${esc(p.rw || "")}">✈ Voir les pistes et le tour de piste</button> <button class="btn mini" type="button" data-taxi="${esc(p.apt)}" data-taxirw="${esc(p.rw || "")}">🛞 Plan de roulage</button></div>` : ""}
     </div></details>`).join("")}
     <div class="tip">Rappel : sur VATSIM, c'est toi qui parles au contrôleur (le code de conduite n'autorise que la parole non modifiée). Si tu ne comprends pas, dis simplement « say again » ou demande en texte : les contrôleurs sont des bénévoles et aident volontiers les débutants. Pense à indiquer /R/ (réception voix seulement) ou /T/ (texte) dans ton plan de vol si tu n'es pas à l'aise.</div>`;
   $("#radio-cs").addEventListener("change", (e) => { s.cs = e.target.value.trim().toUpperCase(); store.set("callsign", s.cs); renderRadio(); });
