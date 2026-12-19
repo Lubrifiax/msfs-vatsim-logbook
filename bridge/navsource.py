@@ -148,6 +148,61 @@ class LittleNavmap:
                         r["max_altitude"], r["max_altitude_type"], flat])
         return out
 
+    # ------------------------------------------------------------ plan de roulage tel que MSFS le dessine
+    def _cols(self, table):
+        return {r[1] for r in self.db.execute(f"PRAGMA table_info({table})")}
+
+    def taxi(self, code):
+        """Taxiways, postes, aires et pistes de l'aéroport, tels qu'ils sont dans la scène MSFS.
+        Données brutes : le carnet les met en forme (même format que le plan OpenStreetMap)."""
+        a = self.db.execute("SELECT airport_id, lonx, laty FROM airport WHERE ident=? LIMIT 1", (code,)).fetchone()
+        if not a:
+            return None
+        aid, box = a["airport_id"], (a["laty"] - 0.15, a["laty"] + 0.15, a["lonx"] - 0.2, a["lonx"] + 0.2)
+        out = {"code": code, "lat": a["laty"], "lon": a["lonx"], "paths": [], "parkings": [], "aprons": [], "runways": []}
+        tables = {r[0] for r in self.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if "taxi_path" in tables:
+            for r in self.db.execute("SELECT type, name, width, start_type, start_lonx, start_laty, end_type, end_lonx, end_laty "
+                                     "FROM taxi_path WHERE airport_id=?", (aid,)):
+                out["paths"].append([r["type"], (r["name"] or "").strip(), r["width"], r["start_type"],
+                                     round(r["start_lonx"], 7), round(r["start_laty"], 7), r["end_type"],
+                                     round(r["end_lonx"], 7), round(r["end_laty"], 7)])
+        if "parking" in tables:
+            c = self._cols("parking")
+            sfx = "suffix" if "suffix" in c else "''"
+            for r in self.db.execute(f"SELECT type, name, number, {sfx} AS suffix, radius, heading, has_jetway, lonx, laty "
+                                     "FROM parking WHERE airport_id=?", (aid,)):
+                out["parkings"].append([r["type"], r["name"], r["number"], r["suffix"] or "", r["radius"], r["heading"],
+                                        r["has_jetway"], round(r["lonx"], 7), round(r["laty"], 7)])
+        if "apron" in tables:
+            c = self._cols("apron")
+            blobs = [x for x in ("geometry", "vertices2", "vertices") if x in c]
+            for r in self.db.execute(f"SELECT {', '.join(blobs)} FROM apron WHERE airport_id=?", (aid,)):
+                for b in blobs:
+                    pts = decode_geometry(r[b], box) or decode_floats(r[b], box)
+                    if len(pts) >= 3:
+                        out["aprons"].append([v for lo, la in pts for v in (round(lo, 7), round(la, 7))])
+                        break
+        if "runway" in tables:
+            for r in self.db.execute("SELECT r.width, r.primary_lonx, r.primary_laty, r.secondary_lonx, r.secondary_laty, "
+                                     "p.name AS pn, s.name AS sn FROM runway r LEFT JOIN runway_end p ON p.runway_end_id = r.primary_end_id "
+                                     "LEFT JOIN runway_end s ON s.runway_end_id = r.secondary_end_id WHERE r.airport_id=?", (aid,)):
+                out["runways"].append([r["pn"] or "", r["sn"] or "", r["width"], r["primary_lonx"], r["primary_laty"],
+                                       r["secondary_lonx"], r["secondary_laty"]])
+        return out if out["paths"] or out["runways"] else None
+
+
+def decode_floats(blob, box=None):
+    """Suite brute de float32 lon, lat (sans compteur), d'un sens ou de l'autre."""
+    if not blob or len(blob) < 24 or len(blob) % 8:
+        return []
+    for order in ("<", ">"):
+        vals = struct.unpack(f"{order}{len(blob) // 4}f", blob)
+        pts = list(zip(vals[0::2], vals[1::2]))
+        if box and all(box[0] <= la <= box[1] and box[2] <= lo <= box[3] for lo, la in pts):
+            return pts
+    return []
+
 
 def decode_geometry(blob, box=None):
     """Contour Little Navmap : QDataStream (gros-boutiste) = quint32 nombre de points, puis lon, lat en float32.

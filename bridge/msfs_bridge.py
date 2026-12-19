@@ -319,6 +319,14 @@ def nav_loop(base, lnm_path=None, once=False, verbose=True):
                     _http(base, "/api/nav/procedures", {"airport": icao, "source": lnm.LABEL, "found": False})
             if wanted:
                 ui.progress(1, "Procédures envoyées")
+            for code in req.get("taxi") or []:          # plans de roulage tels que dans la scène MSFS
+                raw = lnm.taxi(code) if lnm else None
+                if raw:
+                    _http(base, "/api/nav/taxi", {"code": code, "source": lnm.LABEL, "version": lnm.version(), "data": raw},
+                          gz=True, timeout=120)
+                    ui.ok(f"Plan de roulage de {code} envoyé ({len(raw['paths'])} tronçons, {len(raw['parkings'])} postes).")
+                elif lnm:
+                    _http(base, "/api/nav/taxi", {"code": code, "found": False})
             unknown = req.get("unknown_airports") or []
             if unknown:
                 found = lnm.airport_info(unknown) if lnm else []

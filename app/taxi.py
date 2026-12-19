@@ -18,8 +18,26 @@ OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.sy
             "https://overpass.private.coffee/api/interpreter"]
 UA = {"User-Agent": "CarnetDeVol/1.3 (self-hosted logbook; taxi charts)"}
 TTL = 30 * 86400
-SCHEMA = "CREATE TABLE IF NOT EXISTS airport_chart(code TEXT PRIMARY KEY, fetched INTEGER, data TEXT)"
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS airport_chart(code TEXT PRIMARY KEY, fetched INTEGER, data TEXT);
+CREATE TABLE IF NOT EXISTS airport_chart_sim(code TEXT PRIMARY KEY, updated INTEGER, version TEXT, data TEXT);
+CREATE TABLE IF NOT EXISTS taxi_requests(code TEXT PRIMARY KEY, requested INTEGER);
+"""
+SIM_LABEL = "Simulateur (scène MSFS, via Little Navmap)"
 TAXI_KT = 15
+_MEM = {}          # plans déjà décodés : (table, code, horodatage) -> données
+
+
+def _load(table, code, stamp, text):
+    key = (table, code)
+    hit = _MEM.get(key)
+    if hit and hit[0] == stamp:
+        return hit[1]
+    data = json.loads(text)
+    if len(_MEM) > 40:
+        _MEM.clear()
+    _MEM[key] = (stamp, data)
+    return data
 
 
 class ChartError(Exception):
@@ -166,6 +184,162 @@ def _natkey(s):
     return [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", s or "~")]
 
 
+# ---------------------------------------------------------------- plan de la scène MSFS (pont + Little Navmap)
+SIM_KIND = {"T": "taxiway", "PT": "taxilane", "P": "parking_position", "R": "runway"}
+HOLD_TYPES = {"HS", "IHS", "HSND", "IHSND", "H", "HOLD_SHORT", "ILS_HOLD_SHORT"}
+
+
+def _stand_ref(name, number, suffix):
+    """« GA » + 12 -> A12 ; « G » + 5 -> 5 ; « NP » + 3 -> 3 (nom de poste comme dans MSFS)."""
+    name = (name or "").upper()
+    letter = name[1] if len(name) == 2 and name[0] == "G" and name[1].isalpha() else ""
+    num = "" if number in (None, "", 0, -1) else str(number)
+    return f"{letter}{num}{suffix or ''}".strip()
+
+
+def _chains(segs):
+    """Relie bout à bout les tronçons de même nom pour dessiner des lignes continues."""
+    left = list(segs)
+    out = []
+    while left:
+        a, b = left.pop()
+        line = [a, b]
+        grown = True
+        while grown:
+            grown = False
+            for i, (c, d) in enumerate(left):
+                if c == line[-1]:
+                    line.append(d)
+                elif d == line[-1]:
+                    line.append(c)
+                elif d == line[0]:
+                    line.insert(0, c)
+                elif c == line[0]:
+                    line.insert(0, d)
+                else:
+                    continue
+                left.pop(i)
+                grown = True
+                break
+        out.append(line)
+    return out
+
+
+def from_sim(raw, apt):
+    """Données Little Navmap brutes (voir bridge/navsource.py, LittleNavmap.taxi) -> même format que process()."""
+    out = {"code": apt["code"], "name": apt.get("name"), "lat": apt.get("lat") or raw["lat"], "lon": apt.get("lon") or raw["lon"],
+           "elev": apt.get("elev"), "runways": [], "runway_areas": [], "taxiways": [], "aprons": [], "buildings": [],
+           "stands": [], "holds": [], "helipads": [], "graph": {"nodes": {}, "edges": []}, "source": SIM_LABEL,
+           "fetched": int(time.time()), "radius_m": 4000}
+    ft = 0.3048
+    for pn, sn, w, lo1, la1, lo2, la2 in raw.get("runways") or []:
+        if None in (lo1, la1, lo2, la2):
+            continue
+        out["runways"].append({"ref": f"{pn}/{sn}".strip("/"), "pts": [[la1, lo1], [la2, lo2]],
+                               "width": max(15, (w or 150) * ft), "surface": None})
+    nodes, ids = out["graph"]["nodes"], {}
+
+    def nid(lat, lon):
+        k = (round(lat, 6), round(lon, 6))
+        if k not in ids:
+            ids[k] = f"n{len(ids)}"
+            nodes[ids[k]] = [lat, lon]
+        return ids[k]
+
+    groups, holds = {}, {}
+    for typ, name, w, st, lo1, la1, et, lo2, la2 in raw.get("paths") or []:
+        kind = SIM_KIND.get(str(typ or "").upper())
+        if not kind or None in (lo1, la1, lo2, la2) or (la1, lo1) == (la2, lo2):
+            continue
+        a, b = nid(la1, lo1), nid(la2, lo2)
+        ref = name or ""
+        if kind == "runway":                    # tronçon sur une piste : on lui donne le nom de la piste la plus proche
+            mid = ((la1 + la2) / 2, (lo1 + lo2) / 2)
+            best = min(out["runways"], key=lambda r: _proj(mid, tuple(r["pts"][0]), tuple(r["pts"][1]))[2], default=None)
+            ref = best["ref"] if best else ref
+        out["graph"]["edges"].append({"ids": [a, b], "ref": ref, "kind": kind})
+        if kind != "runway":
+            groups.setdefault((ref, kind, round((w or 0) * ft)), []).append((a, b))
+        for t, n in ((st, a), (et, b)):
+            if str(t or "").upper() in HOLD_TYPES and kind != "runway":
+                holds.setdefault(n, ref)
+    for (ref, kind, w), segs in groups.items():
+        for line in _chains(segs):
+            out["taxiways"].append({"ref": ref if kind != "parking_position" else "", "pts": [nodes[n] for n in line],
+                                    "width": max(5, w or (18 if kind == "taxiway" else 10)),
+                                    "kind": "taxilane" if kind == "parking_position" else kind})
+    out["holds"] = [{"ref": ref, "pos": nodes[n]} for n, ref in holds.items()]
+    for typ, name, num, sfx, radius, hdg, jet, lo, la in raw.get("parkings") or []:
+        if lo is None or la is None or str(typ or "").upper() in ("V", "FUEL"):
+            continue
+        out["stands"].append({"ref": _stand_ref(name, num, sfx), "pos": [la, lo],
+                              "kind": "gate" if str(typ or "").upper().startswith("G") or jet else "parking_position",
+                              "heading": hdg, "radius_m": round((radius or 0) * ft, 1)})
+    for flat in raw.get("aprons") or []:
+        if len(flat) >= 6:
+            out["aprons"].append([[flat[i + 1], flat[i]] for i in range(0, len(flat) - 1, 2)])
+    out["stands"].sort(key=lambda s: _natkey(s["ref"]))
+    return out
+
+
+def store_sim(code, raw, version):
+    code = code.upper()
+    apt = airports.get(code) or {"code": code, "lat": raw.get("lat"), "lon": raw.get("lon")}
+    apt = {**apt, "code": code}
+    data = from_sim(raw, apt)
+    db.execute("INSERT OR REPLACE INTO airport_chart_sim(code, updated, version, data) VALUES(?,?,?,?)",
+               (code, int(time.time()), str(version or ""), json.dumps(data, separators=(",", ":"))))
+    db.execute("DELETE FROM taxi_requests WHERE code = ?", (code,))
+    return data
+
+
+def sim_missing(code):
+    db.execute("INSERT OR REPLACE INTO airport_chart_sim(code, updated, version, data) VALUES(?,?,?,NULL)",
+               (code.upper(), int(time.time()), "missing"))
+    db.execute("DELETE FROM taxi_requests WHERE code = ?", (code.upper(),))
+
+
+def requests():
+    """Plans demandés au pont (les demandes de plus d'une heure sont abandonnées)."""
+    db.execute("DELETE FROM taxi_requests WHERE requested < ?", (int(time.time()) - 3600,))
+    return [r["code"] for r in db.query("SELECT code FROM taxi_requests ORDER BY requested LIMIT 5")]
+
+
+def _bridge_lnm_recent():
+    m = {r["key"]: r["value"] for r in db.query("SELECT key, value FROM nav_meta WHERE key IN ('bridge_seen', 'bridge_source')")}
+    return m.get("bridge_source") == "lnm" and time.time() - int(m.get("bridge_seen") or 0) < 300
+
+
+async def chart_any(code, source="auto", refresh=False):
+    """Plan à afficher : celui de la scène MSFS s'il existe (ou s'il est demandé), sinon OpenStreetMap."""
+    code = code.upper()
+    row = db.query("SELECT updated, version, data FROM airport_chart_sim WHERE code = ?", (code,))
+    sim = _load("sim", code, row[0]["updated"], row[0]["data"]) if row and row[0]["data"] else None
+    sim_missing_recent = bool(row and not row[0]["data"] and time.time() - row[0]["updated"] < 86400)
+    pending = False
+    if (sim is None or refresh) and not sim_missing_recent and _bridge_lnm_recent():
+        db.execute("INSERT OR IGNORE INTO taxi_requests(code, requested) VALUES(?, ?)", (code, int(time.time())))
+        pending = True
+    osm, osm_err = None, None
+    if source == "osm" or (source == "auto" and sim is None) or refresh:
+        try:
+            osm = await chart(code, refresh)
+        except ChartError as e:
+            osm_err = str(e)
+    data = sim if (sim is not None and source != "osm") else osm
+    if data is None:
+        if pending:
+            raise ChartError(f"{osm_err or 'Plan OpenStreetMap indisponible.'} Le plan de la scène MSFS est demandé au pont : "
+                             "réessaie dans une demi-minute.")
+        raise ChartError(osm_err or f"Pas de plan pour {code}.")
+    key = "sim" if data is sim else "osm"
+    data = dict(data)
+    data["sources"] = [x for x, ok in (("sim", sim is not None), ("osm", True)) if ok]
+    data["source_key"] = key
+    data["sim_pending"] = pending and sim is None
+    return data
+
+
 async def chart(code, refresh=False):
     code = code.upper()
     apt = airports.get(code)
@@ -173,7 +347,7 @@ async def chart(code, refresh=False):
         raise ChartError(f"Aéroport {code} inconnu.")
     row = db.query("SELECT fetched, data FROM airport_chart WHERE code = ?", (code,))
     if row and not refresh and time.time() - row[0]["fetched"] < TTL:
-        return json.loads(row[0]["data"])
+        return _load("osm", code, row[0]["fetched"], row[0]["data"])
     longest_m = (apt.get("longest_ft") or 3000) * 0.3048
     radius = int(max(1500, min(6000, longest_m * 0.9 + 700)))
     try:

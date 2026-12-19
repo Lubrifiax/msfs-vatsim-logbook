@@ -57,3 +57,10 @@ Plan d'exemple simplifié (démo). Une fois installée, l'appli charge le vrai p
 Dans la démo, les plans de roulage existent pour LFPG et LFMN. L'appli installée télécharge celui de n'importe quel aéroport.	In the demo, taxi charts exist for LFPG and LFMN. The installed app downloads the chart of any airport.
 Cartes officielles (PDF, pour vérifier le plan) :	Official charts (PDF, to check the chart):
 AirNav (diagramme FAA)	AirNav (FAA diagram)
+Plan de la scène MSFS (via Little Navmap) · {0} voies, {1} postes	MSFS scenery chart (via Little Navmap) · {0} taxiways, {1} stands
+Scène MSFS	MSFS scenery
+Plan de la scène MSFS demandé au pont : il remplacera celui-ci dans une demi-minute.	MSFS scenery chart requested from the bridge: it will replace this one in about half a minute.
+Plan : scène Microsoft Flight Simulator (Little Navmap)	Chart: Microsoft Flight Simulator scenery (Little Navmap)
+Plan OpenStreetMap indisponible.	OpenStreetMap chart unavailable.
+{0} Le plan de la scène MSFS est demandé au pont : réessaie dans une demi-minute.	{0} The MSFS scenery chart has been requested from the bridge: try again in half a minute.
+Pas de plan pour {0}.	No chart for {0}.

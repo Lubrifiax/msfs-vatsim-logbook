@@ -6,6 +6,17 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.5
+
+- Taxi charts from the simulator itself: with Little Navmap installed, the bridge sends the airport layout
+  exactly as it is in your MSFS scenery (taxiways and their names, holding points, parking spots and gates,
+  aprons, runways), including add-on airports and small airfields missing from OpenStreetMap. It works
+  without Internet and becomes the default chart; OpenStreetMap stays available with one click.
+- The chart is requested from the bridge the first time you open it (or when you get close to the airport
+  in flight) and appears within half a minute; it is then kept until the Little Navmap database changes.
+- Aircraft position on the chart is now checked with a light request instead of reloading the whole chart,
+  and charts are kept in memory on the server: smoother on big airports.
+
 ## 1.4.2
 
 - Taxi chart: links to the official charts of the airport on ChartFox (worldwide, VATSIM account) and, for

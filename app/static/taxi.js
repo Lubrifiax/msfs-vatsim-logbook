@@ -36,7 +36,7 @@ class TaxiChart {
     this.el = el;
     this.onPick = onPick;
     this.map = L.map(el, { zoomControl: true, attributionControl: true, zoomSnap: 0.25, maxZoom: 20.5, minZoom: 12, preferCanvas: false });
-    this.map.attributionControl.addAttribution('Plan &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>');
+    this.attrib = "";
     for (const [p, z] of [["txsurf", 300], ["txpave", 320], ["txrwy", 340], ["txmark", 360], ["txroute", 380], ["txlbl", 640]]) {
       this.map.createPane(p); this.map.getPane(p).style.zIndex = z;
     }
@@ -60,10 +60,24 @@ class TaxiChart {
     if (this.data) this.draw();
   }
 
-  async load(code, { lat, lon } = {}) {
+  async fetch(extra = "") {
+    const q = new URLSearchParams({ source: this.source || "auto" });
+    return api(`/api/taxi/${encodeURIComponent(this.code)}?${q}${extra}`);
+  }
+
+  async load(code, { keepView = false } = {}) {
+    if (code.toUpperCase() !== this.code) this.source = "auto";
     this.code = code.toUpperCase();
-    const q = lat != null ? `?lat=${lat}&lon=${lon}` : "";
-    this.data = await api(`/api/taxi/${encodeURIComponent(this.code)}${q}`);
+    this.data = await this.fetch();
+    clearTimeout(this.pendingTimer);
+    if (this.data.sim_pending) {           // le pont va envoyer le plan de la scène MSFS : on le reprend dans 25 s
+      const c = this.code;
+      this.pendingTimer = setTimeout(async () => {
+        if (this.code !== c) return;
+        try { const d = await this.fetch(); if (d.source_key === "sim" || !d.sim_pending) { this.data = d; this.draw(); this.el.dispatchEvent(new CustomEvent("txreload")); } } catch { /* ignore */ }
+      }, 25000);
+    }
+    if (keepView) { this.draw(); return this.data; }
     this.map.setView([this.data.lat, this.data.lon], this.data.radius_m > 3500 ? 14 : 15, { animate: false });
     const all = [...this.data.runways.flatMap((r) => r.pts), ...this.data.taxiways.flatMap((t) => t.pts)];
     if (all.length) this.map.fitBounds(L.latLngBounds(all).pad(0.05), { animate: false });
@@ -91,6 +105,13 @@ class TaxiChart {
     const d = this.data, L_ = this.layer, sat = this.satOn;
     L_.clearLayers();
     this.scaled = [];
+    const att = d.source_key === "sim" ? "Plan : scène Microsoft Flight Simulator (Little Navmap)"
+      : 'Plan &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+    if (att !== this.attrib) {
+      if (this.attrib) this.map.attributionControl.removeAttribution(this.attrib);
+      this.map.attributionControl.addAttribution(att);
+      this.attrib = att;
+    }
     this.el.style.background = TX_COL.bg;
     const fillOp = sat ? 0.0 : 1;
     d.aprons.forEach((r) => L.polygon(r, { pane: "txsurf", stroke: false, fillColor: TX_COL.apron, fillOpacity: fillOp, interactive: false }).addTo(L_));
@@ -187,8 +208,11 @@ function taxiSide(tc, st) {
   const r = st.route;
   return `
     <h3 style="margin:0 0 2px"><span class="mono">${esc(d.code)}</span> · ${esc(d.name || "")}</h3>
-    <div class="muted" style="font-size:12px;margin-bottom:8px">${d.source === "OpenStreetMap" ? `Plan réel OpenStreetMap · ${fmtNum(d.taxiways.length)} voies, ${fmtNum(stands.length)} postes${d.runways.length ? "" : " · pistes non cartographiées"}`
+    <div class="muted" style="font-size:12px;margin-bottom:8px">${d.source_key === "sim" ? `Plan de la scène MSFS (via Little Navmap) · ${fmtNum(d.taxiways.length)} voies, ${fmtNum(stands.length)} postes`
+      : d.source === "OpenStreetMap" ? `Plan réel OpenStreetMap · ${fmtNum(d.taxiways.length)} voies, ${fmtNum(stands.length)} postes${d.runways.length ? "" : " · pistes non cartographiées"}`
       : "Plan d'exemple simplifié (démo). Une fois installée, l'appli charge le vrai plan de l'aéroport depuis OpenStreetMap."}</div>
+    ${(d.sources || []).length > 1 ? `<div class="tx-src">${[["sim", "Scène MSFS"], ["osm", "OpenStreetMap"]].map(([k, l]) => `<button type="button" class="btn mini ${d.source_key === k ? "on" : ""}" data-tx="src" data-src="${k}">${l}</button>`).join("")}</div>` : ""}
+    ${d.sim_pending ? `<div class="muted" style="font-size:12px;margin-bottom:8px">Plan de la scène MSFS demandé au pont : il remplacera celui-ci dans une demi-minute.</div>` : ""}
     ${here ? `<div class="tx-here">${here}</div>` : ""}
     <div class="tx-form">
       ${st.hasPlane ? "" : `<label>Départ du poste <select data-tx="from"><option value="">—</option>${stands.map((s) => `<option ${s.ref === st.fromStand ? "selected" : ""}>${esc(s.ref)}</option>`).join("")}</select></label>`}
@@ -215,7 +239,7 @@ function taxiSide(tc, st) {
 async function taxiCompute(tc, st, from) {
   if (!st.to || !from) { st.route = null; tc.showRoute(null); return; }
   const [kind, val] = [st.to.slice(0, 2), st.to.slice(3)];
-  const q = new URLSearchParams({ lat: from[0], lon: from[1], ...(kind === "rw" ? { runway: val } : { stand: val }) });
+  const q = new URLSearchParams({ lat: from[0], lon: from[1], source: tc.data.source_key || "auto", ...(kind === "rw" ? { runway: val } : { stand: val }) });
   try { st.route = await api(`/api/taxi/${encodeURIComponent(tc.code)}/route?${q}`); }
   catch (e) { st.route = { error: e.message }; }
   tc.showRoute(st.route && !st.route.error ? st.route : null);
@@ -228,7 +252,11 @@ function taxiBind(box, tc, st, rerender) {
     if (k === "sat") el.onclick = () => { tc.setSat(!tc.satOn); rerender(); };
     if (k === "follow") el.onclick = () => { tc.follow = !tc.follow; rerender(); };
     if (k === "refresh") el.onclick = async () => {
-      try { tc.data = await api(`/api/taxi/${encodeURIComponent(tc.code)}?refresh=true`); tc.draw(); toast("Plan rechargé."); } catch (e) { toast(e.message); }
+      try { tc.data = await tc.fetch("&refresh=true"); tc.draw(); toast("Plan rechargé."); st.recalc = true; rerender(); } catch (e) { toast(e.message); }
+    };
+    if (k === "src") el.onclick = async () => {
+      tc.source = el.dataset.src;
+      try { await tc.load(tc.code, { keepView: true }); st.recalc = true; rerender(); } catch (e) { toast(e.message); }
     };
   });
 }
@@ -242,6 +270,7 @@ async function openTaxi(code, runway) {
   if (!txModal.tc) {
     txModal.tc = new TaxiChart($("#taxi-map"), { onPick: (t) => { txModal.st.to = t.runway ? `rw:${t.runway}` : `st:${t.stand}`; txModal.st.recalc = true; renderTaxiModal(); } });
     $("#taxi-map").addEventListener("txfollow", () => renderTaxiModal());
+    $("#taxi-map").addEventListener("txreload", () => { txModal.st.recalc = true; renderTaxiModal(); });
   }
   setTimeout(() => txModal.tc.map.invalidateSize(), 60);
   txModal.st = { to: runway ? `rw:${runway}` : "", recommended: runway || "", fromStand: "", route: null, recalc: !!runway };
@@ -265,7 +294,7 @@ async function taxiModalTick() {
   txModal.tc.setPlane(pos);
   if (pos && (!txModal.lastWhere || Date.now() - txModal.lastWhere > 4000)) {
     txModal.lastWhere = Date.now();
-    try { txModal.st.where = (await api(`/api/taxi/${encodeURIComponent(txModal.tc.code)}?lat=${pos.lat}&lon=${pos.lon}`)).where; } catch { /* ignore */ }
+    try { txModal.st.where = await api(`/api/taxi/${encodeURIComponent(txModal.tc.code)}/where?lat=${pos.lat}&lon=${pos.lon}&source=${txModal.tc.data.source_key || "auto"}`); } catch { /* ignore */ }
     if (txModal.st.to && pos.gs > 3) txModal.st.recalc = true;     // le chemin suit l'avion
   }
   await renderTaxiModal();
@@ -318,6 +347,7 @@ async function updateFlyTaxi(c) {
       <div class="fly-taxi-wrap"><div id="fly-taxi-map" class="taxi-map"></div><aside id="fly-taxi-side"></aside></div>`;
     txFly.tc = new TaxiChart($("#fly-taxi-map"), { onPick: (t) => { txFly.st.to = t.runway ? `rw:${t.runway}` : `st:${t.stand}`; txFly.st.recalc = true; renderFlyTaxi(); } });
     $("#fly-taxi-map").addEventListener("txfollow", () => renderFlyTaxi());
+    $("#fly-taxi-map").addEventListener("txreload", () => { txFly.st.recalc = true; renderFlyTaxi(); });
     $("#fly-taxi-big").onclick = () => openTaxi(txFly.code, (txFly.st.to || "").startsWith("rw:") ? txFly.st.to.slice(3) : "");
   }
   if (txFly.code !== code && !txFly.loading) {
@@ -352,7 +382,7 @@ async function updateFlyTaxi(c) {
   txFly.st.hasPlane = true;
   if (Date.now() - txFly.whereAt > 4000) {
     txFly.whereAt = Date.now();
-    try { txFly.st.where = (await api(`/api/taxi/${encodeURIComponent(code)}?lat=${p.lat}&lon=${p.lon}`)).where; } catch { /* ignore */ }
+    try { txFly.st.where = await api(`/api/taxi/${encodeURIComponent(code)}/where?lat=${p.lat}&lon=${p.lon}&source=${txFly.tc.data.source_key || "auto"}`); } catch { /* ignore */ }
     if (txFly.st.to && p.gs > 3 && Date.now() - txFly.routeAt > 8000) txFly.st.recalc = true;
   }
   renderFlyTaxi();

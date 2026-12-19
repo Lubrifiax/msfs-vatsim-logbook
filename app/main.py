@@ -926,7 +926,8 @@ def nav_requests(source: str = ""):
     navdb.set_meta(bridge_seen=int(time.time()), bridge_source=source or "?")
     m = navdb.meta()
     return {"airports": navdb.pending(), "airways_version": m.get("airways_version"),
-            "airspace_version": m.get("airspace_version"), "unknown_airports": _unknown_airports()}
+            "airspace_version": m.get("airspace_version"), "unknown_airports": _unknown_airports(),
+            "taxi": taxi.requests()}
 
 
 @app.post("/api/nav/airspaces")
@@ -955,11 +956,29 @@ def taxi_near(lat: float, lon: float):
     return {"code": a["code"], "name": a.get("name")} if a else {"code": None}
 
 
+@app.post("/api/nav/taxi")
+async def nav_taxi(request: Request):
+    """Plan de roulage de la scène MSFS envoyé par le pont (lu dans Little Navmap)."""
+    raw = await request.body()
+    if request.headers.get("content-encoding") == "gzip" or raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    body = json.loads(raw)
+    code = (body.get("code") or "").upper()
+    if not code:
+        raise HTTPException(400, "code manquant")
+    if body.get("found") is False or not body.get("data"):
+        taxi.sim_missing(code)
+        return {"ok": True, "found": False}
+    d = taxi.store_sim(code, body["data"], body.get("version"))
+    return {"ok": True, "taxiways": len(d["taxiways"]), "stands": len(d["stands"])}
+
+
 @app.get("/api/taxi/{code}")
-async def taxi_chart(code: str, lat: float | None = None, lon: float | None = None, refresh: bool = False):
-    """Plan de roulage réaliste de l'aéroport (OpenStreetMap), et position de l'avion sur le tarmac."""
+async def taxi_chart(code: str, lat: float | None = None, lon: float | None = None, refresh: bool = False,
+                     source: str = "auto"):
+    """Plan de roulage de l'aéroport (scène MSFS si le pont l'a envoyé, sinon OpenStreetMap) et position de l'avion."""
     try:
-        data = await taxi.chart(code, refresh)
+        data = await taxi.chart_any(code, source, refresh)
     except taxi.ChartError as e:
         raise HTTPException(502, str(e))
     out = taxi.public(data)
@@ -968,12 +987,21 @@ async def taxi_chart(code: str, lat: float | None = None, lon: float | None = No
     return out
 
 
+@app.get("/api/taxi/{code}/where")
+async def taxi_where(code: str, lat: float, lon: float, source: str = "auto"):
+    """Où est l'avion sur le plan (taxiway, poste, piste) : réponse légère, appelée toutes les quelques secondes."""
+    try:
+        return taxi.where(await taxi.chart_any(code, source), (lat, lon))
+    except taxi.ChartError as e:
+        raise HTTPException(502, str(e))
+
+
 @app.get("/api/taxi/{code}/route")
 async def taxi_route(code: str, lat: float, lon: float, runway: str = "", stand: str = "",
-                     tlat: float | None = None, tlon: float | None = None):
+                     tlat: float | None = None, tlon: float | None = None, source: str = "auto"):
     """Chemin de roulage depuis une position vers une piste (point d'arrêt), un poste ou un point."""
     try:
-        data = await taxi.chart(code)
+        data = await taxi.chart_any(code, source)
         return taxi.route(data, (lat, lon), runway=runway or None, stand=stand or None,
                           target=(tlat, tlon) if tlat is not None and tlon is not None else None)
     except taxi.ChartError as e:
