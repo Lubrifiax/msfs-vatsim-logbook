@@ -6,6 +6,18 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.6
+
+- New look: a dark sidebar for navigation and connection status, clean panels on a neutral background,
+  one accent colour (magenta, the route colour of real avionics) and IBM Plex Sans / Plex Mono with
+  fixed-width figures, shipped with the app (no download at run time). Selections use dark ink;
+  amber is now kept for warnings only.
+- Light and dark themes: button "Theme" in the sidebar (auto follows the system, then light, then dark).
+  Maps, charts and the world map follow the theme.
+- In flight: a flight-phase bar (parking to arrival) and the instrument strip drawn as a dark dashboard
+  band in both themes.
+- On narrow screens the top bar keeps the same dark style; the theme button stays available.
+
 ## 1.5.3
 
 - In flight: the checklist moves up, right under "Radio and settings"; the "Situation" map now takes half

@@ -21,6 +21,7 @@ No account, no cloud, no subscription: everything stays on your machine. The int
 - Top of climb / top of descent on the map, with the rate to fly.
 - Real SIDs, STARs and approaches from MSFS (through the bridge and Little Navmap), airway routing.
 - Airspace classes (A to G, restricted areas) crossed by the route, with the radio to plan for each, drawn on every map (needs Little Navmap).
+- Light and dark themes, clean sidebar layout, readable in full screen on a second monitor or a tablet.
 - ICAO flight plan ready to file on VATSIM, or opened pre-filled in VATSIM's form.
 - Taxi charts for any airport, taken from your MSFS scenery through Little Navmap (or real-world OpenStreetMap data), with your aircraft live on the tarmac and the taxi route to the runway or your stand.
 - "Where to fly now?": airports with controllers online.

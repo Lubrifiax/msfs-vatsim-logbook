@@ -6,8 +6,9 @@
 <title>Carnet de vol</title>
 <script src="/static/i18n.js"></script>
 <script src="/static/i18n-en.js"></script>
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#0a1020">
+<meta name="theme-color" content="#15191E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -37,6 +38,7 @@
     <div class="live-pill" id="live-pill" title="Suivi en direct VATSIM"><span class="dot"></span><span class="txt" id="live-txt">Hors ligne</span></div>
     <button class="live-pill dl-pill" id="dl-pont" type="button" title="Télécharger le programme pour le PC de jeu"><span class="ico">⬇</span><span class="txt">Programme PC</span></button>
     <button class="live-pill atc" id="atc-pill" type="button" title="Écoute ATC"><span class="dot"></span>🎧<span class="txt">ATC</span><span class="badge" id="atc-badge" hidden>0</span></button>
+    <button class="live-pill theme-pill" id="theme-btn" type="button" title="Thème clair, sombre ou automatique"><span class="ico" aria-hidden="true">◐</span><span class="txt" id="theme-txt">Thème : auto</span></button>
     <div class="lang-pick" data-notr>
       <button type="button" id="lang-btn" class="lang-btn" aria-haspopup="true" aria-expanded="false" title="Langue / Language"><span class="cur" id="lang-cur"><svg viewBox="0 0 3 2" class="flag"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#CE1126"/></svg></span><span class="caret">▾</span></button>
       <div class="lang-menu" id="lang-menu" hidden>

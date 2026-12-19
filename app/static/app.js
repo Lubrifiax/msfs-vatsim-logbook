@@ -8,7 +8,13 @@ const nf = new Intl.NumberFormat(LOCALE);
 let regionNames;
 try { regionNames = new Intl.DisplayNames([LANG], { type: "region" }); } catch { regionNames = null; }
 
-const COLORS = { amber: "#f5b041", cyan: "#45d0c8", violet: "#a78bfa", muted: "#8a99b8", line: "#22304f", grey: "#5b6a8a" };
+/* couleurs lues dans le thème (clair ou sombre) au moment où on dessine */
+const cssv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COLORS = {
+  get amber() { return cssv("--accent"); }, get cyan() { return cssv("--cyan"); }, get violet() { return cssv("--violet"); },
+  get muted() { return cssv("--muted"); }, get line() { return cssv("--line"); }, get grey() { return cssv("--line-strong"); },
+  get sea() { return cssv("--map-sea"); }, get panel() { return cssv("--panel"); },
+};
 const TILE_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
 const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
@@ -107,7 +113,11 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
 };
-const WORLD_STYLE = { land: "#17243f", visited: "#4a3b1c", border: "#2d4068", grid: "rgba(130,160,210,.10)" };
+const WORLD_STYLE = {
+  get land() { return cssv("--map-land"); }, get visited() { return cssv("--map-visited"); },
+  get border() { return cssv("--map-border"); }, get grid() { return cssv("--map-grid"); },
+};
+const WORLD_MAPS = [];
 let worldPromise = null, isoNum = {};
 function loadWorld() {
   if (!worldPromise) {
@@ -151,7 +161,8 @@ function setupBasemap(m, { control = false, storeKey = "basemap", def = "monde" 
   const grid = [];
   for (let lat = -60; lat <= 60; lat += 30) grid.push([[lat, -540], [lat, 540]]);
   for (let lon = -540; lon <= 540; lon += 30) grid.push([[-85, lon], [85, lon]]);
-  L.polyline(grid, { pane: "world", color: WORLD_STYLE.grid, weight: 1, interactive: false }).addTo(m);
+  m._grid = L.polyline(grid, { pane: "world", color: WORLD_STYLE.grid, weight: 1, interactive: false }).addTo(m);
+  WORLD_MAPS.push(m);
 
   const layers = {};
   for (const b of Object.values(BASEMAPS)) layers[b.label] = b.url ? L.tileLayer(b.url, b.opts) : L.layerGroup();
@@ -241,6 +252,31 @@ function paintVisited(m, isoSet) {
   m._worldLayers.forEach((l) => l.setStyle((f) => ({ fillColor: nums.has(f.id) ? WORLD_STYLE.visited : WORLD_STYLE.land })));
 }
 
+/* ---------- thème clair / sombre / auto (suit le système) */
+const THEMES = ["auto", "light", "dark"], THEME_TXT = { auto: "Thème : auto", light: "Thème : clair", dark: "Thème : sombre" };
+function applyTheme(t, redraw = true) {
+  if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  const txt = document.getElementById("theme-txt");
+  if (txt) txt.textContent = THEME_TXT[t] || THEME_TXT.auto;
+  if (!redraw) return;
+  for (const m of WORLD_MAPS) {
+    (m._worldLayers || []).forEach((l) => l.setStyle({ color: WORLD_STYLE.border }));
+    if (m._visited) paintVisited(m, m._visited); else (m._worldLayers || []).forEach((l) => l.setStyle({ fillColor: WORLD_STYLE.land }));
+    if (m._grid) m._grid.setStyle({ color: WORLD_STYLE.grid });
+  }
+  if (typeof Chart !== "undefined") { Chart.defaults.color = COLORS.muted; Chart.defaults.borderColor = COLORS.line; }
+  try { if (state.flights.length) drawMap(); } catch { /* carte pas prête */ }
+  try { if (state.view === "stats") loadStats(); } catch { /* ignore */ }
+  document.dispatchEvent(new CustomEvent("themechange"));
+}
+applyTheme(store.get("theme") || "auto", false);
+document.getElementById("theme-btn")?.addEventListener("click", () => {
+  const cur = store.get("theme") || "auto", next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+  store.set("theme", next);
+  applyTheme(next);
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if ((store.get("theme") || "auto") === "auto") applyTheme("auto"); });
+
 /* ---------- carte principale */
 const map = L.map("map", { worldCopyJump: true, zoomControl: false, minZoom: 2 }).setView([35, 5], 3);
 L.control.zoom({ position: "topright" }).addTo(map);
@@ -302,7 +338,7 @@ function drawMap() {
       if (side === "arr" && f.status === "inflight") continue;
       if (f[side] && known.has(f[side])) continue;
       const pt = side === "dep" ? pts[0] : pts[pts.length - 1];
-      L.circleMarker(pt, { radius: 5, color: COLORS.amber, weight: 2, fillColor: "#0b1220", fillOpacity: 1, dashArray: "2 2" })
+      L.circleMarker(pt, { radius: 5, color: COLORS.amber, weight: 2, fillColor: COLORS.sea, fillOpacity: 1, dashArray: "2 2" })
         .bindTooltip(side === "dep" ? "Départ : aucun aérodrome reconnu à moins de 8 NM"
           : f.status === "incomplete" ? "Fin de la trace : vol interrompu avant l'atterrissage"
             : "Arrivée : aucun aérodrome reconnu à moins de 8 NM")
@@ -1264,7 +1300,7 @@ function drawProc(geo, kind, layer, ref, bounds, seen = new Set()) {
   if (pts.length > 1) L.polyline(pts, { color: st.color, weight: 3.5, opacity: 0.95 }).bindTooltip(esc(title), { sticky: true }).addTo(layer);
   geo.points.forEach((p, i) => {
     const c = altConstraint(p);
-    L.circleMarker(pts[i], { radius: 3.5, color: st.color, weight: 2, fillColor: "#0a1730", fillOpacity: 1 })
+    L.circleMarker(pts[i], { radius: 3.5, color: st.color, weight: 2, fillColor: COLORS.sea, fillOpacity: 1 })
       .bindTooltip(`<b>${esc(p.ident || "")}</b> · ${esc(title)}${c ? `<br>Altitude : <b>${esc(c)}</b> ft` : ""}`).addTo(layer);
     if (!seen.has(p.ident)) {
       seen.add(p.ident);
@@ -1357,7 +1393,7 @@ function drawPlanMap(opt) {
   line.forEach((p, i) => {
     const w = wps[i], end = i === 0 || i === wps.length - 1;
     L.circleMarker(p, end ? { radius: 7, color: "#fff", weight: 2, fillColor: i ? COLORS.amber : COLORS.cyan, fillOpacity: 1 }
-      : { radius: 3.5, color: COLORS.amber, weight: 1, fillColor: "#0a1730", fillOpacity: 1 })
+      : { radius: 3.5, color: COLORS.amber, weight: 1, fillColor: COLORS.sea, fillOpacity: 1 })
       .bindTooltip(`<b>${esc(w.ident)}</b>${w.name ? ` ${esc(w.name)}` : ""}`, end ? { permanent: true, direction: i ? "right" : "left" } : {})
       .addTo(planLayer);
   });
@@ -1483,7 +1519,7 @@ function renderOfp(r) {
   line.forEach((p, i) => {
     const end = i === 0 || i === wps.length - 1;
     L.circleMarker(p, end ? { radius: 7, color: "#fff", weight: 2, fillColor: i ? COLORS.amber : COLORS.cyan, fillOpacity: 1 }
-      : { radius: 3.5, color: COLORS.amber, weight: 1, fillColor: "#0a1730", fillOpacity: 1 })
+      : { radius: 3.5, color: COLORS.amber, weight: 1, fillColor: COLORS.sea, fillOpacity: 1 })
       .bindTooltip(`<b>${esc(wps[i].ident)}</b>`, end ? { permanent: true, direction: i ? "right" : "left" } : {}).addTo(planLayer);
   });
   verticalMarkers(r.vertical, planLayer, line[0][1]);

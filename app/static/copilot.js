@@ -308,10 +308,11 @@ function flySkeleton(box) {
       <div id="fly-phase"></div>
       <form id="fly-dest" class="row"><label class="muted">Destination</label><input type="text" class="mono up" maxlength="8" placeholder="Code"><button class="btn" type="submit">OK</button></form>
       <div class="fly-btns">
-        <button class="btn" type="button" id="fly-atc">🎧 ATC</button>
-        <button class="btn" type="button" id="fly-full" title="Plein écran, l'écran reste allumé">⛶ Planchette</button>
+        <button class="btn" type="button" id="fly-atc">Écoute ATC</button>
+        <button class="btn" type="button" id="fly-full" title="Plein écran, l'écran reste allumé">Planchette</button>
       </div>
     </div>
+    <ol class="phase-bar" id="fly-phasebar" aria-label="Phases du vol"></ol>
     <div id="fly-off"></div>
     <div class="insts" id="fly-insts"></div>
     <div class="fly-main">
@@ -360,6 +361,10 @@ function renderFly() {
   const xpdrWant = c.atcSqk || null;                 // seul un code donné par le contrôleur est une erreur s'il diffère
   const xpdrHint = !c.atcSqk && sit && sit.transponder && !sit.contact ? sit.transponder.code : null;
   $("#fly-phase").innerHTML = `<div class="phase ${c.phase}"><span class="ic">${ph.icon}</span><div><small>Phase du vol</small><b>${ph.label}</b></div></div>`;
+  const STEPS = [["Parking", ["parked", "startup"]], ["Roulage", ["taxi_out"]], ["Décollage", ["takeoff"]], ["Montée", ["climb"]],
+    ["Croisière", ["cruise"]], ["Descente", ["descent"]], ["Approche", ["approach"]], ["Atterrissage", ["rollout"]], ["Arrivée", ["taxi_in", "shutdown"]]];
+  const cur = STEPS.findIndex(([, k]) => k.includes(c.phase));
+  $("#fly-phasebar").innerHTML = STEPS.map(([l], i) => `<li class="${i < cur ? "done" : i === cur ? "now" : ""}"${i === cur ? ' aria-current="step"' : ""}>${l}</li>`).join("");
   $("#fly-off").innerHTML = !c.st || !c.st.connected ? `<div class="card fly-off"><b>Le simulateur n'est pas connecté.</b> Lance <span class="mono">lancer_pont.bat</span> sur ton PC, puis démarre un vol : cette page suit tout automatiquement. Pour essayer sans le simulateur : <span class="mono">lancer_pont_demo.bat</span>.</div>` : "";
   $("#fly-insts").innerHTML = `
       ${inst("Altitude", p ? fmtAltFt(p.alt) : "–", f.agl != null && p && !p.on_ground ? `${fmtNum(f.agl)} ft sol` : "")}
