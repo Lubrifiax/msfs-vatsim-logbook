@@ -6,6 +6,12 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.5.2
+
+- In flight: the nine instrument tiles (altitude to transponder) always stay on one line on a computer,
+  from 1,100 px wide, with text that scales with the screen instead of wrapping onto a second line.
+- Top bar on laptop screens: shorter status pills so the language button never goes off screen.
+
 ## 1.5.1
 
 - Full screen and large monitors: every page now uses the whole width (logbook, statistics, in flight,

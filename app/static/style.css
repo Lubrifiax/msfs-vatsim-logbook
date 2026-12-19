@@ -871,3 +871,17 @@ html[lang="en"] .say-item .fr { display: none; }
   .wrap.settings { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 }
 @media (max-width: 1500px) { .dl-pill .txt { display: none; } }
+/* En vol : les tuiles d'instruments restent sur une seule ligne sur ordinateur, quelle que soit la largeur */
+@media (min-width: 1100px) {
+  .insts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .inst { padding: 10px clamp(8px, .8vw, 12px); }
+  .inst span { letter-spacing: .5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .inst small { font-size: clamp(10.5px, .78vw, 12px); }
+  body.kneeboard .inst b { font-size: clamp(20px, 2vw, 30px); }
+}
+/* bandeau du haut sur portable : textes des pastilles raccourcis pour que tout tienne */
+@media (max-width: 1500px) {
+  .pills { min-width: 0; flex-shrink: 1; }
+  .live-pill .txt { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #live-pill:not(.on) .txt, .atc .txt { display: none; }
+}
