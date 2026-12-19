@@ -191,7 +191,10 @@ async def chart(code, refresh=False):
 
 def public(data):
     """Ce que la page dessine (sans le graphe brut)."""
-    return {k: v for k, v in data.items() if k != "graph"}
+    out = {k: v for k, v in data.items() if k != "graph"}
+    apt = airports.get(data["code"]) or {}
+    out["country"] = apt.get("country")
+    return out
 
 
 # ---------------------------------------------------------------- chemin de roulage

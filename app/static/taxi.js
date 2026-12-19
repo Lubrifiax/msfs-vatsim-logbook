@@ -203,6 +203,8 @@ function taxiSide(tc, st) {
     ${r && !r.error ? `<div class="tx-route-box"><b>${esc(r.text)}</b>
       <small>${fmtNum(r.distance_m)} m · environ ${fmtNum(r.minutes)} min de roulage à 15 kt${r.via.length ? ` · taxiways : <span class="mono">${esc(r.via.join(" → "))}</span>` : ""}</small>
       <small>Au sol, c'est le contrôleur qui donne le chemin : suis toujours sa clairance si elle diffère.</small></div>` : ""}
+    <div class="tx-links">Cartes officielles (PDF, pour vérifier le plan) :
+      <a href="https://chartfox.org/${encodeURIComponent(d.code)}" target="_blank" rel="noopener">ChartFox</a>${d.country === "US" ? ` · <a href="https://www.airnav.com/airport/${encodeURIComponent(d.code)}" target="_blank" rel="noopener">AirNav (diagramme FAA)</a>` : ""}</div>
     <div class="tx-btns">
       <button type="button" class="btn mini" data-tx="sat">${tc.satOn ? "Vue plan" : "Vue satellite"}</button>
       ${st.hasPlane ? `<button type="button" class="btn mini ${tc.follow ? "on" : ""}" data-tx="follow">✈ Suivre l'avion</button>` : ""}
