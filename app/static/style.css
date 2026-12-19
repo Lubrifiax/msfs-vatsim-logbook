@@ -847,3 +847,27 @@ html[lang="en"] .say-item .fr { display: none; }
 .tx-links { font-size: 12px; color: var(--muted, #9aa0aa); margin-top: 8px; line-height: 1.5; }
 .tx-src { display: flex; gap: 6px; margin-bottom: 8px; }
 .tx-src .on { outline: 1px solid #ffd23f; }
+
+/* ---------- plein écran et grands écrans : toutes les vues occupent toute la largeur */
+.wrap, .fly, .learn, .wrap.settings { max-width: none; }
+.wrap { padding: clamp(16px, 1.6vw, 36px); }
+.fly { padding: clamp(14px, 1.2vw, 30px) clamp(14px, 1.6vw, 36px) 40px; }
+.learn, .wrap.settings { padding: clamp(18px, 1.6vw, 36px) clamp(18px, 1.8vw, 40px) 48px; }
+#fly-map { height: clamp(340px, 46vh, 760px); }
+#fly-taxi-map { height: clamp(340px, 50vh, 820px); }
+.apt-box { width: min(1900px, 100%); height: min(1200px, 100%); }
+.radio-box { width: min(1200px, 100%); }
+@media (min-width: 1600px) {
+  .plan-layout { grid-template-columns: 480px 1fr; }
+  .fly-main { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .fly-taxi-wrap { grid-template-columns: 1fr 340px; }
+  .grid2 { grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); }
+  .chart-box { height: clamp(260px, 30vh, 440px); }
+  .learn-path .missions { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+}
+@media (min-width: 2200px) {
+  .plan-layout { grid-template-columns: 540px 1fr; }
+  .fly-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+  .wrap.settings { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+}
+@media (max-width: 1500px) { .dl-pill .txt { display: none; } }

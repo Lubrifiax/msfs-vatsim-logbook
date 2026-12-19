@@ -6,6 +6,13 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.5.1
+
+- Full screen and large monitors: every page now uses the whole width (logbook, statistics, in flight,
+  learn, settings) instead of a centred 1,280 px column; maps, charts and the taxi chart grow with the
+  screen height, and wide screens get roomier layouts (larger planning panel, bigger flight map, two even
+  columns in flight from 2,200 px). Small screens and phones are unchanged.
+
 ## 1.5
 
 - Taxi charts from the simulator itself: with Little Navmap installed, the bridge sends the airport layout
