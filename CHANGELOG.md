@@ -6,6 +6,11 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.6.2
+
+- PC bridge: fixed installer.ps1 failing to start ("Unexpected token -bit"). Typographic quotes in the
+  English messages were read by PowerShell as string delimiters; they are now plain apostrophes.
+
 ## 1.6.1
 
 - In flight: as soon as the wheels touch the ground, the taxi chart takes the place of the map in the

@@ -170,7 +170,7 @@ function Install-Python {
     if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
         Fail (T "Python est introuvable et l'installation automatique (winget) n'est pas disponible sur ce PC." "Python was not found and automatic installation (winget) is not available on this PC.")
         Info (T "Installe Python 3 (64 bits) depuis https://www.python.org/downloads/" "Install Python 3 (64-bit) from https://www.python.org/downloads/")
-        Info (T "en cochant « Add python.exe to PATH », puis relance ce fichier." "ticking “Add python.exe to PATH”, then run this file again.")
+        Info (T "en cochant « Add python.exe to PATH », puis relance ce fichier." "ticking 'Add python.exe to PATH', then run this file again.")
         Start-Process "https://www.python.org/downloads/"
         Pause-End; exit 1
     }
@@ -289,7 +289,7 @@ $py = Find-Python
 if (-not $py) { Install-Python; $py = Find-Python }
 if (-not $py) { Fail (T "Python reste introuvable. Ouvre une nouvelle session Windows puis relance ce fichier." "Python still not found. Open a new Windows session, then run this file again."); Pause-End; exit 1 }
 if ($py.Major -lt 3 -or ($py.Major -eq 3 -and $py.Minor -lt 9)) { Fail (T "Python $($py.Major).$($py.Minor) est trop ancien : installe Python 3.10 ou plus récent." "Python $($py.Major).$($py.Minor) is too old: install Python 3.10 or newer."); Pause-End; exit 1 }
-if ($py.Bits -ne 64) { Fail (T "Python $($py.Major).$($py.Minor) est en 32 bits : il faut la version 64 bits." "Python $($py.Major).$($py.Minor) is 32-bit: the 64-bit version is required."); Info (T "Sur python.org, choisis « Windows installer (64-bit) »." "On python.org, choose “Windows installer (64-bit)”."); Pause-End; exit 1 }
+if ($py.Bits -ne 64) { Fail (T "Python $($py.Major).$($py.Minor) est en 32 bits : il faut la version 64 bits." "Python $($py.Major).$($py.Minor) is 32-bit: the 64-bit version is required."); Info (T "Sur python.org, choisis « Windows installer (64-bit) »." "On python.org, choose 'Windows installer (64-bit)'."); Pause-End; exit 1 }
 Ok (T "Python $($py.Major).$($py.Minor), 64 bits" "Python $($py.Major).$($py.Minor), 64-bit")
 
 # 2. Bibliothèques
