@@ -27,3 +27,16 @@ Vol supprimé · {0} ignorés (vol en cours)	Flight deleted · {0} skipped (flig
 Supprimer définitivement ce vol du carnet ?\n\nLa trace, les atterrissages, le plan SimBrief associé et tes notes seront effacés. Il ne sera pas réimporté depuis VATSIM ou SimBrief.	Permanently delete this flight from the logbook?\n\nIts track, landings, linked SimBrief plan and your notes will be erased. It will not be imported again from VATSIM or SimBrief.
 Supprimer définitivement ces {0} vols du carnet ?\n\nLeurs traces, atterrissages, plans SimBrief associés et notes seront effacés. Ils ne seront pas réimportés depuis VATSIM ou SimBrief.	Permanently delete these {0} flights from the logbook?\n\nTheir tracks, landings, linked SimBrief plans and notes will be erased. They will not be imported again from VATSIM or SimBrief.
 Ce vol est en cours : attends l'atterrissage pour le supprimer.	This flight is in progress: wait until you have landed to delete it.
+Contrôleur joignable	Controller in range
+Réglages	Settings
+À dire maintenant	What to say now
+Autoinformation	Self-announce
+Contrôleur	Controller
+facultatif · réglé sur COM 1	optional · tuned on COM 1
+si tu restes en autoinformation	if you stay on self-announce
+réglé sur COM 1	tuned on COM 1
+voir les phrases	show phrases
+Rien à annoncer pour l'instant.	Nothing to announce for now.
+ou {0} {1}	or {0} {1}
+contrôleur facultatif : {0}	optional controller: {0}
+Espace aérien	Airspace

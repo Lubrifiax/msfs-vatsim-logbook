@@ -442,7 +442,7 @@ function bearingFrom(a, lat, lon) {
   return (Math.atan2(y, x) / r + 360) % 360;
 }
 
-function sayNow(c) {
+function sayNow(c, toCtl = true) {
   const sit = cop.sit, p = c.p;
   if (!p) return [];
   const csRaw = store.get("callsign") || (c.st && c.st.position && c.st.position.atc_id) || "";
@@ -456,7 +456,7 @@ function sayNow(c) {
   const rwArr = (cop.live && cop.live.destination && cop.live.destination.recommended && cop.live.destination.recommended.ident) || ex("RWY");
   const rwDep = (typeof plan !== "undefined" && plan && plan.over && plan.over.dep_rwy) || (plan && plan.data && plan.data.dep_rwy) || ex("RWY");
   const altSay = (a) => a >= 18000 ? `flight level ${Math.round(a / 100)}` : `${fmtNum(Math.round(a / 100) * 100)} feet`;
-  const contact = sit && sit.contact;
+  const contact = toCtl ? sit && sit.contact : null;
   const out = [];
   const add = (when, en, fr) => out.push({ when, en, fr });
   const atisL = "information " + ex("Alpha");
@@ -536,22 +536,41 @@ function radioCard(c) {
   const wantHpa = c.alt > c.ta + 500 ? 1013.25 : (c.arrQnh && c.dist != null && c.dist < 60 ? c.arrQnh : c.depQnh ? Math.round(c.depQnh) : null);
   const baroWant = c.alt > c.ta + 500 ? "STD" : wantHpa ? `QNH ${wantHpa}` : "QNH local";
   const baroAlt = c.alt > c.ta + 500 ? "1013 hPa = 29.92 inHg" : wantHpa ? `${wantHpa} hPa = ${inHg(wantHpa)} inHg` : "";
-  const phrases = sayNow(c);
+  const advF = adv ? adv.frequency : "122.800", advN = adv ? adv.name : "UNICOM";
+  const near = (a, b) => a && b && Math.abs(parseFloat(a) - parseFloat(b)) < 0.004;
+  // contrôleur facultatif : on suit ce qui est réglé sur COM 1 (contrôleur ou autoinformation)
+  const onCtl = !!cont && (!sit.contact_optional || near(f.com1, cont.frequency));
+  const groups = [];
+  if (cont) groups.push({ kind: "ctl", tag: "Contrôleur", station: cont.name, freq: cont.frequency, items: sayNow(c, true),
+    note: sit.contact_optional ? (onCtl ? "facultatif · réglé sur COM 1" : "facultatif") : "" });
+  if (!cont || sit.contact_optional) groups.push({ kind: "uni", tag: "Autoinformation", station: advN, freq: advF, items: sayNow(c, false),
+    note: cont ? (onCtl ? "si tu restes en autoinformation" : near(f.com1, advF) ? "réglé sur COM 1" : "") : "" });
+  if (cont && sit.contact_optional && !onCtl) groups.reverse();
+  const com = onCtl ? { f: cont.frequency, n: `${esc(cont.name)} <span class="muted">(${esc(cont.callsign)})</span>`, k: "on" } : { f: advF, n: esc(advN), k: "adv" };
+  const sayGroup = (g, i) => {
+    const items = g.items.map((s) => `<div class="say-item"><div class="lbl">${esc(s.when)}</div>
+      <div class="en">${rx(s.en)} ${s.fr ? `<button class="btn mini" type="button" data-copy="${esc(plainTxt(s.en))}">Copier</button>` : ""}</div>${s.fr ? `<div class="fr">${esc(plainTxt(s.fr))}</div>` : ""}</div>`).join("")
+      || `<div class="muted say-empty">Rien à annoncer pour l'instant.</div>`;
+    const head = `<span class="say-tag">${g.tag}</span><b data-notr>${esc(g.station)}</b> <span class="say-freq">${esc(g.freq)}</span>${g.note ? ` <span class="say-note">${g.note}</span>` : ""}`;
+    return i === 0 ? `<div class="say-group ${g.kind}"><div class="say-head">${head}</div>${items}</div>`
+      : `<details class="say-group ${g.kind} alt" ${cop.sayAlt ? "open" : ""}><summary class="say-head">${head}<span class="say-more">voir les phrases</span></summary>${items}</details>`;
+  };
   const R = flyRules(), manual = !!store.get("flyRulesManual");
   return `<h2>Radio et réglages <span class="muted">· maintenant</span>
       <span class="rules-pick" title="${manual ? "Choisi à la main" : "Choisi automatiquement (vol préparé ou type d'avion)"}">${["VFR", "IFR"].map((r) => `<button type="button" data-rules="${r}" class="${r === R ? "on" : ""}">${r}</button>`).join("")}</span></h2>
+    <div class="fly-sub">Réglages</div>
     <div class="set-grid">
-      <div class="set ${cont ? "on" : "adv"} ${!sit.contact_optional && f.com1 && Math.abs(parseFloat(f.com1) - parseFloat(cont ? cont.frequency : adv ? adv.frequency : "122.800")) > 0.004 ? "bad" : ""}"><span>COM 1${sit.contact_optional ? " · facultatif" : ""}</span><b>${esc(cont ? cont.frequency : adv ? adv.frequency : "122.800")}</b>
-        <small>${cont ? `${esc(cont.name)} <span class="muted">(${esc(cont.callsign)})</span>` : esc(adv ? adv.name : "UNICOM")}${f.com1 ? ` · réglée : ${esc(f.com1)}` : ""}</small></div>
+      <div class="set ${com.k} ${!sit.contact_optional && f.com1 && !near(f.com1, com.f) ? "bad" : ""}"><span>COM 1</span><b>${esc(com.f)}</b>
+        <small>${com.n}${f.com1 ? ` · réglée : ${esc(f.com1)}` : ""}${sit.contact_optional ? `<br>${onCtl ? `ou ${esc(advF)} ${esc(advN)}` : `contrôleur facultatif : ${esc(cont.frequency)}`}` : ""}</small></div>
       <div class="set ${c.atcSqk && f.xpdr && f.xpdr !== c.atcSqk ? "bad" : ""}"><span>Transpondeur</span><b>${esc(want || (cont ? "code ATC" : "–"))}</b>
         <small>${c.atcSqk ? "code donné par le contrôleur" : cont ? "le contrôleur te donnera un code" : "si aucun contrôleur ne t'a donné de code"} · mode ALT</small></div>
       <div class="set ${f.baro != null && baroWant.startsWith("STD") !== (Math.abs((f.baro || 0) - 1013.2) < 0.6) ? "bad" : ""}"><span>Altimètre</span><b>${esc(baroWant)}</b><small>${baroAlt ? `<b class="inhg">${esc(baroAlt)}</b>` : ""}réglé : ${esc(baro)}</small></div>
     </div>
-    <div class="set-why">${cont ? `Tu es dans la zone de <b>${esc(cont.name)}</b> (${esc(cont.callsign)}, à ${cont.distance_nm} NM).${sit.covering.length > 1 ? ` Autres positions : ${sit.covering.slice(1, 4).map((s) => `${esc(s.callsign)} ${esc(s.frequency)}`).join(", ")}.` : ""}${sit.contact_optional ? `<br>${esc(sit.optional_why || "")}` : ""}`
+    <div class="set-why">${cont ? `${sit.contact_optional ? "Contrôleur joignable" : "Tu es dans la zone de"} <b>${esc(cont.name)}</b> (${esc(cont.callsign)}, à ${cont.distance_nm} NM).${sit.covering.length > 1 ? ` Autres positions : ${sit.covering.slice(1, 4).map((s) => `${esc(s.callsign)} ${esc(s.frequency)}`).join(", ")}.` : ""}${sit.contact_optional ? `<br>${esc(sit.optional_why || "")}` : ""}`
       : `${esc(adv ? adv.why : "")} ${esc(x.why || "")}${sit.optional ? `<br><span class="muted">Facultatif en l'air : ${esc(sit.optional.name)} ${esc(sit.optional.frequency)}.</span>` : ""}`}</div>
-    ${airspaceNow(sit.airspace)}
-    ${phrases.length ? `<div class="say-now">${phrases.map((s) => `<div class="say-item"><div class="lbl">${esc(s.when)} <span>${esc(s.station)}</span></div>
-      <div class="en">${rx(s.en)} ${s.fr ? `<button class="btn mini" type="button" data-copy="${esc(plainTxt(s.en))}">Copier</button>` : ""}</div>${s.fr ? `<div class="fr">${esc(plainTxt(s.fr))}</div>` : ""}</div>`).join("")}</div>` : ""}
+    ${sit.airspace && (sit.airspace.available || sit.airspace.why) ? `<div class="fly-sub">Espace aérien</div>${airspaceNow(sit.airspace)}` : ""}
+    <div class="fly-sub">À dire maintenant</div>
+    <div class="say-now">${groups.map(sayGroup).join("")}</div>
     <div class="muted" style="font-size:11.5px;margin-top:6px">Les mots surlignés sont des exemples à remplacer (lettre ATIS, poste…). Urgences : ${(x.emergency || []).map(([k, v]) => `<b>${k}</b> ${v}`).join(" · ")}.</div>`;
 }
 
@@ -885,6 +904,11 @@ VIEW_HOOKS.fly = async () => {
 };
 VIEW_HOOKS.settings = () => ensureDiagCard();
 ensureFlyView();
+
+// phrases de l'autre station (contrôleur facultatif) : garde l'état ouvert/fermé entre deux rafraîchissements
+document.addEventListener("toggle", (e) => {
+  if (e.target.matches && e.target.matches("details.say-group.alt")) cop.sayAlt = e.target.open;
+}, true);
 
 // choix VFR / IFR dans la carte radio
 document.addEventListener("click", (e) => {

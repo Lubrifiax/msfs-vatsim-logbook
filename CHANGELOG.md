@@ -6,6 +6,17 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.7.3
+
+- Logbook: when the PC bridge recorded the flight, its duration is now the real time from takeoff to
+  landing seen by the simulator, instead of the length of the VATSIM connection. If you disconnected
+  and reconnected to VATSIM during the flight, the sessions are merged into a single entry.
+- Logbook: the "Duration" and "Distance" headings are right-aligned like their values.
+- In flight, radio card: when a controller is optional and COM 1 is on UNICOM, the self-announce
+  phrases are shown first (the controller ones stay one click away, and the other way round when
+  you tune the controller). The card is split into "Settings", "Airspace" and "What to say now",
+  with a colour per station: cyan for a controller, amber for self-announce on UNICOM.
+
 ## 1.7.2
 
 - Logbook: departure codes, arrows and arrival codes now line up from one row to the next, whatever the

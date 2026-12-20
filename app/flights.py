@@ -205,6 +205,21 @@ def build(include_hidden=False):
         if twin:
             twin["sim_session"] = sm["id"]
             twin["has_track"] = True
+            # déconnexion / reconnexion VATSIM pendant le vol : les autres sessions du même vol rejoignent celle-ci
+            cs = (twin["callsign"] or "").upper()
+            for o in [o for o in flights if o is not twin and o["kind"] == "vatsim" and not o["sim_session"]
+                      and (o["callsign"] or "").upper() == cs
+                      and (o["date"] or 0) <= s_end and sm["takeoff_ts"] <= (o["end"] or (o["date"] or 0) + (o["duration_s"] or 0))]:
+                flights.remove(o)
+                twin.setdefault("extra", []).append({"session_id": o["session_id"], "live_logon": o["live_logon"]})
+                twin["end"] = max(twin["end"] or 0, o["end"] or 0) or None
+                twin["date"] = min(twin["date"], o["date"])
+                twin["dep"] = twin["dep"] or o["dep"]
+                twin["arr"] = o["arr"] or twin["arr"]
+                twin["has_track"] = True
+            # durée réelle du vol (décollage → atterrissage vus par le simulateur), pas celle de la connexion
+            if sm["landing_ts"] and sm["takeoff_ts"]:
+                twin["duration_s"] = sm["landing_ts"] - sm["takeoff_ts"]
             twin["dep"] = twin["dep"] or sm["dep"]
             twin["arr"] = twin["arr"] or sm["arr"]
             twin["aircraft"] = twin["aircraft"] or guess_aircraft(sm["title"])
@@ -562,6 +577,14 @@ def delete(fid):
         return None
     now = int(time.time())
     gone = []
+    for x in f.get("extra") or []:
+        if x.get("session_id") is not None:
+            gone.append(f"session:{x['session_id']}")
+            db.execute("DELETE FROM sessions WHERE id=?", (x["session_id"],))
+        if x.get("live_logon") is not None:
+            gone.append(f"live:{x['live_logon']}")
+            db.execute("DELETE FROM track_points WHERE logon=?", (x["live_logon"],))
+            db.execute("DELETE FROM live_sessions WHERE logon=?", (x["live_logon"],))
     if f.get("session_id") is not None:
         gone.append(f"session:{f['session_id']}")
         db.execute("DELETE FROM sessions WHERE id=?", (f["session_id"],))
