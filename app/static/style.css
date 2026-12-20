@@ -138,7 +138,10 @@ table.log tr:last-child td { border-bottom: 0; }
 table.log tbody tr { cursor: pointer; }
 table.log tbody tr:hover td { background: var(--panel-2); }
 table.log tr.dim td { opacity: .55; }
-.route-cell { display: flex; align-items: center; gap: 8px; }
+.route-cell { display: grid; grid-template-columns: 136px 14px minmax(0, 1fr); align-items: center; gap: 8px; }
+.route-cell > div { min-width: 0; }
+.route-cell > span { text-align: center; }
+@media (max-width: 700px) { .route-cell { grid-template-columns: minmax(48px, 1fr) 10px minmax(48px, 1fr); gap: 4px; } }
 .route-cell .icao { font-family: var(--mono); font-weight: 700; font-size: 15px; }
 .route-cell small { display: block; color: var(--muted); font-size: 11px; max-width: 160px; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; }

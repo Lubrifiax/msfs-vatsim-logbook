@@ -6,6 +6,11 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.7.2
+
+- Logbook: departure codes, arrows and arrival codes now line up from one row to the next, whatever the
+  length of the code (S64, MT77, 7S72…) or of the city name. Long city names are cut with "…".
+
 ## 1.7.1
 
 - Airfields filed as ZZZZ (no ICAO code) now show their real code in the logbook, the map and the
