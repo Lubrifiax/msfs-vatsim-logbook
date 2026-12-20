@@ -152,6 +152,17 @@ def _is_icao(code):
     return bool(re.fullmatch(r"[A-Z]{4}", code or ""))
 
 
+def real_codes(dep, arr, remarks):
+    """Plan de vol avec ZZZZ : le vrai code du terrain est dans les remarques (DEP/S64, DEST/LF1234)."""
+    def pick(code, key):
+        code = (code or "").strip().upper() or None
+        if code and code != "ZZZZ":
+            return code
+        m = re.search(rf"(?:^|\s){key}/([A-Z0-9-]{{2,8}})", (remarks or "").upper())
+        return m.group(1) if m else None
+    return pick(dep, "DEP"), pick(arr, "DEST")
+
+
 def icao_fix(f):
     """Terrain sans indicateur OACI (S64, MT77, 8S0…) : ZZZZ dans le plan, le vrai code en DEP/, DEST/ ou ALTN/.
     Sinon le formulaire VATSIM lit « S640031 » comme l'aéroport S640 et une durée de vol 031."""

@@ -140,6 +140,11 @@ def build(include_hidden=False):
     overrides = {r["flight_id"]: r for r in db.query("SELECT * FROM overrides")}
     tracked = {r["logon"] for r in db.query("SELECT DISTINCT logon FROM track_points")}
     sims = db.query("SELECT * FROM sim_sessions WHERE takeoff_ts IS NOT NULL ORDER BY start")
+    gen = db.query("SELECT * FROM generated_fpl ORDER BY ts")
+    from .fpl import real_codes
+    for row in sessions + lives:
+        # ZZZZ = terrain sans code OACI : vrai code dans les remarques, sinon inconnu (complété plus bas)
+        row["dep"], row["arr"] = real_codes(row["dep"], row["arr"], row.get("remarks"))
     now = int(time.time())
 
     fallback = {}
@@ -221,6 +226,19 @@ def build(include_hidden=False):
         f["_ldg"] = (sm["landing_lat"], sm["landing_lon"]) if sm["landing_lat"] is not None else None
         flights.append(f)
 
+    # terrains encore inconnus : plan généré par le carnet (même indicatif, dans les 12 h avant le vol)
+    for f in flights:
+        if f["dep"] and f["arr"]:
+            continue
+        start = f["date"] or 0
+        cs = (f["callsign"] or "").upper()
+        cand = [g for g in gen if start - 12 * 3600 <= g["ts"] <= start + 1800
+                and (not cs or g["callsign"] == cs)
+                and (not f["dep"] or g["dep"] == f["dep"]) and (not f["arr"] or g["arr"] == f["arr"])]
+        if cand:
+            g = cand[-1]
+            f["dep"], f["arr"] = f["dep"] or g["dep"], f["arr"] or g["arr"]
+
     # rapprochement avec les OFP SimBrief
     flights.sort(key=lambda f: f["date"] or 0)
     used_ofp = set()
@@ -238,6 +256,8 @@ def build(include_hidden=False):
         if best:
             used_ofp.add(best["id"])
             _apply_ofp(f, best)
+            f["dep"] = f["dep"] or (best["origin"] if best["origin"] != "ZZZZ" else None)
+            f["arr"] = f["arr"] or (best["dest"] if best["dest"] != "ZZZZ" else None)
 
     for o in ofps:
         if o["id"] in used_ofp:

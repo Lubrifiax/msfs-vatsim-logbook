@@ -62,6 +62,7 @@ CREATE TABLE IF NOT EXISTS atc_transcripts(
 );
 CREATE TABLE IF NOT EXISTS kv(key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS deleted(ref TEXT PRIMARY KEY, ts INTEGER);
+CREATE TABLE IF NOT EXISTS generated_fpl(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, callsign TEXT, dep TEXT, arr TEXT);
 CREATE TABLE IF NOT EXISTS landings(
     id INTEGER PRIMARY KEY AUTOINCREMENT, session_id INTEGER, ts INTEGER, lat REAL, lon REAL, hdg REAL,
     vs_fpm REAL, g REAL, ias REAL, bounces INTEGER, airport TEXT, runway TEXT, along_ft REAL, offset_ft REAL,
@@ -100,6 +101,8 @@ MIGRATIONS = [
     "ALTER TABLE ofps ADD COLUMN endurance_s INTEGER",
     "ALTER TABLE sim_points ADD COLUMN vs INTEGER",
     "ALTER TABLE sim_points ADD COLUMN ias INTEGER",
+    "ALTER TABLE sessions ADD COLUMN remarks TEXT",
+    "ALTER TABLE live_sessions ADD COLUMN remarks TEXT",
 ]
 
 

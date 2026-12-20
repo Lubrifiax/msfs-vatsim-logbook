@@ -578,8 +578,13 @@ def fpl_route(dep: str, arr: str, aircraft_id: str = Query("a20n", alias="aircra
     if alternate == "-":
         alternate = ""
     s = db.get_settings()
-    return fpl.build(d, a, spec, rules, route, alt, ete, callsign=callsign or s.get("callsign", ""), offblock=offblock,
-                     reg=reg, alternate=alternate, remarks=remarks)
+    out = fpl.build(d, a, spec, rules, route, alt, ete, callsign=callsign or s.get("callsign", ""), offblock=offblock,
+                    reg=reg, alternate=alternate, remarks=remarks)
+    # garde les vrais codes des terrains : un vol déposé avec ZZZZ les retrouve dans le journal et les stats
+    if out.get("departure") == "ZZZZ" or out.get("arrival") == "ZZZZ":
+        db.execute("INSERT INTO generated_fpl(ts, callsign, dep, arr) VALUES(?,?,?,?)",
+                   (int(time.time()), (out.get("callsign") or "").upper(), d["code"], a["code"]))
+    return out
 
 
 @app.get("/api/fpl/ofp/{oid}")

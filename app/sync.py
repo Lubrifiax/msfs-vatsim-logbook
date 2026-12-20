@@ -3,7 +3,7 @@ import asyncio
 import logging
 import time
 
-from . import airports, db, simbrief, vatsim
+from . import airports, db, fpl, simbrief, vatsim
 
 log = logging.getLogger("carnet")
 
@@ -65,11 +65,13 @@ async def sync_vatsim():
             if str(se["id"]) in gone:
                 continue
             p = plans.get(se["id"], {})
-            rows.append((se["id"], se["callsign"], se["start"], se["end"], p.get("dep"), p.get("arr"),
-                         p.get("aircraft"), p.get("route"), p.get("altitude"), p.get("flight_rules"), "api"))
+            dep, arr = fpl.real_codes(p.get("dep"), p.get("arr"), p.get("remarks"))
+            rows.append((se["id"], se["callsign"], se["start"], se["end"], dep, arr,
+                         p.get("aircraft"), p.get("route"), p.get("altitude"), p.get("flight_rules"), "api",
+                         p.get("remarks")))
         db.executemany(
             "INSERT OR REPLACE INTO sessions(id, callsign, start, end, dep, arr, aircraft, route, altitude,"
-            " flight_rules, source) VALUES(?,?,?,?,?,?,?,?,?,?,?)", rows)
+            " flight_rules, source, remarks) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", rows)
         _set("vatsim", True, f"{len(rows)} sessions pilote, {len(plans)} plans de vol")
     except Exception as e:
         _set("vatsim", False, str(e))
@@ -82,15 +84,17 @@ def record_position(p):
     now = int(time.time())
     if db.is_deleted(f"live:{logon}"):
         return
+    dep, arr = fpl.real_codes(fp.get("departure"), fp.get("arrival"), fp.get("remarks"))
     db.execute(
-        "INSERT INTO live_sessions(logon, callsign, dep, arr, aircraft, route, altitude, first_seen, last_seen)"
-        " VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(logon) DO UPDATE SET callsign=excluded.callsign,"
+        "INSERT INTO live_sessions(logon, callsign, dep, arr, aircraft, route, altitude, first_seen, last_seen, remarks)"
+        " VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(logon) DO UPDATE SET callsign=excluded.callsign,"
         " dep=COALESCE(excluded.dep, dep), arr=COALESCE(excluded.arr, arr),"
         " aircraft=COALESCE(excluded.aircraft, aircraft), route=COALESCE(excluded.route, route),"
-        " altitude=COALESCE(excluded.altitude, altitude), last_seen=excluded.last_seen",
-        (logon, p.get("callsign"), (fp.get("departure") or None), (fp.get("arrival") or None),
+        " altitude=COALESCE(excluded.altitude, altitude), last_seen=excluded.last_seen,"
+        " remarks=COALESCE(excluded.remarks, remarks)",
+        (logon, p.get("callsign"), dep, arr,
          fp.get("aircraft_short") or fp.get("aircraft") or None, fp.get("route") or None,
-         fp.get("altitude") or None, now, now))
+         fp.get("altitude") or None, now, now, fp.get("remarks") or None))
     db.execute("INSERT OR IGNORE INTO track_points(logon, ts, lat, lon, alt, gs, hdg) VALUES(?,?,?,?,?,?,?)",
                (logon, now, p.get("latitude"), p.get("longitude"), p.get("altitude"),
                 p.get("groundspeed"), p.get("heading")))

@@ -148,6 +148,7 @@ async def fetch_flightplans(cid, api_key=""):
             "route": _first(fp, "route"),
             "altitude": str(_first(fp, "altitude", "alt") or "") or None,
             "flight_rules": _first(fp, "flight_type", "flighttype", "flight_rules"),
+            "remarks": _first(fp, "rmks", "remarks"),
         }
     return plans
 
