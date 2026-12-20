@@ -320,11 +320,11 @@ function flySkeleton(box) {
         <div class="fly-maphead"><h2>Situation</h2>
           <div class="seg" id="fly-zoom"><button type="button" data-z="plane" class="on">✈ Suivre</button><button type="button" data-z="dep">Départ</button><button type="button" data-z="arr">Arrivée</button><button type="button" data-z="all">Tout</button></div></div>
         <div id="fly-map"></div>
+        <div class="fly-taxi" id="fly-taxi" hidden></div>
         <div id="fly-rwy"></div>
       </div>
       <div class="fly-side"><div class="card" id="fly-radio"></div><div class="card checklist" id="fly-check"></div></div>
     </div>
-    <div class="card fly-taxi" id="fly-taxi" hidden></div>
     <div class="fly-cols"><div id="fly-left"></div></div>
   </div>`;
   const inp = $("#fly-dest input");

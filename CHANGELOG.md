@@ -6,6 +6,12 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.6.1
+
+- In flight: as soon as the wheels touch the ground, the taxi chart takes the place of the map in the
+  "Situation" card (aircraft on the tarmac, taxi route, runway or stand to reach); the map comes back
+  after takeoff. "Enlarge" still opens it full size.
+
 ## 1.6
 
 - New look: a dark sidebar for navigation and connection status, clean panels on a neutral background,

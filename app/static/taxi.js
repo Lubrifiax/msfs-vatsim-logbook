@@ -331,19 +331,28 @@ async function updateFlyTaxi(c) {
   const card = $("#fly-taxi");
   if (!card) return;
   const p = c.st && c.st.connected && c.st.position;
-  const low = p && (p.on_ground || ((c.f && c.f.agl != null ? c.f.agl : 9999) < 2000));
-  if (!low) { card.hidden = true; return; }
+  // roues au sol : le plan de roulage remplace la carte de situation ; en l'air, la carte revient
+  const show = (on) => {
+    if (card.hidden === !on) return;
+    card.hidden = !on;
+    const fm = $("#fly-map"), seg = $("#fly-zoom");
+    if (fm) fm.hidden = on;
+    if (seg) seg.hidden = on;
+    if (on && txFly.tc) setTimeout(() => txFly.tc.map.invalidateSize(), 30);
+    if (!on && typeof cop !== "undefined" && cop.map) setTimeout(() => cop.map.invalidateSize(), 30);
+  };
+  if (!(p && p.on_ground)) { show(false); return; }
   let code = null;
   if (!txFly.nearAt || Date.now() - txFly.nearAt > 15000 || !txFly.near) {
     txFly.nearAt = Date.now();
     try { txFly.near = await api(`/api/taxi/near?lat=${p.lat}&lon=${p.lon}`); } catch { txFly.near = null; }
   }
   code = txFly.near && txFly.near.code;
-  if (!code || txFly.failed[code]) { card.hidden = true; return; }
-  card.hidden = false;
+  if (!code || txFly.failed[code]) { show(false); return; }
+  show(true);
   if (!txFly.tc) {
-    card.innerHTML = `<div class="fly-maphead"><h2>Plan de roulage <span class="mono" id="fly-taxi-code"></span></h2>
-      <button type="button" class="btn mini" id="fly-taxi-big" title="Ouvrir en grand">⤢ Agrandir</button></div>
+    card.innerHTML = `<div class="fly-taxi-head"><span>Plan de roulage <b class="mono" id="fly-taxi-code"></b></span>
+      <button type="button" class="btn mini" id="fly-taxi-big" title="Ouvrir en grand">Agrandir</button></div>
       <div class="fly-taxi-wrap"><div id="fly-taxi-map" class="taxi-map"></div><aside id="fly-taxi-side"></aside></div>`;
     txFly.tc = new TaxiChart($("#fly-taxi-map"), { onPick: (t) => { txFly.st.to = t.runway ? `rw:${t.runway}` : `st:${t.stand}`; txFly.st.recalc = true; renderFlyTaxi(); } });
     $("#fly-taxi-map").addEventListener("txfollow", () => renderFlyTaxi());

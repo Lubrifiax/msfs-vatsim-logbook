@@ -1031,3 +1031,11 @@ body.kneeboard .insts { border-radius: 0; }
 .as-ctl { box-shadow: var(--shadow); }
 .fpl-text pre { color: var(--text); }
 @media (max-width: 1100px) { .pills .theme-pill { display: flex !important; } .theme-pill .txt { display: none !important; } }
+/* plan de roulage dans la carte « Situation » (roues au sol) */
+.fly-mapcard .fly-taxi-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: -2px 0 8px; font-size: 13px; color: var(--muted); }
+.fly-mapcard .fly-taxi-head b { color: var(--text); }
+.fly-mapcard .fly-taxi-wrap { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.fly-mapcard #fly-taxi-map { height: clamp(340px, 46vh, 760px); }
+.fly-mapcard #fly-taxi-side { font-size: 13px; }
+.fly-mapcard #fly-taxi-side h3 { font-size: 14px; }
+#fly-zoom[hidden], #fly-map[hidden], .fly-taxi[hidden] { display: none !important; }
