@@ -61,6 +61,7 @@ CREATE TABLE IF NOT EXISTS atc_transcripts(
     level REAL, source TEXT
 );
 CREATE TABLE IF NOT EXISTS kv(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS deleted(ref TEXT PRIMARY KEY, ts INTEGER);
 CREATE TABLE IF NOT EXISTS landings(
     id INTEGER PRIMARY KEY AUTOINCREMENT, session_id INTEGER, ts INTEGER, lat REAL, lon REAL, hdg REAL,
     vs_fpm REAL, g REAL, ias REAL, bounces INTEGER, airport TEXT, runway TEXT, along_ft REAL, offset_ft REAL,
@@ -173,3 +174,12 @@ def kv_set(key, value):
 
 def dumps(o):
     return json.dumps(o, separators=(",", ":"))
+
+
+def is_deleted(ref):
+    """Élément supprimé du carnet par l'utilisateur (pour ne pas le réimporter à la synchronisation)."""
+    return bool(query("SELECT 1 FROM deleted WHERE ref=?", (ref,)))
+
+
+def deleted_refs(prefix):
+    return {r["ref"][len(prefix):] for r in query("SELECT ref FROM deleted WHERE ref LIKE ?", (prefix + "%",))}

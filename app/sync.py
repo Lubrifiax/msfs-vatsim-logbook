@@ -21,6 +21,8 @@ def _set(key, ok, message):
 def store_ofp(content: bytes, source: str):
     data = simbrief.parse_payload(content)
     row = simbrief.normalize(data, source)
+    if db.is_deleted(f"ofp:{row['id']}"):
+        return row, False
     inserted = db.insert_row("ofps", row) > 0
     if not inserted and (row.get("fpl_text") or row.get("altn")):
         # plan déjà connu (version précédente du carnet) : on complète le plan de vol OACI
@@ -58,8 +60,10 @@ async def sync_vatsim():
         except vatsim.VatsimError as e:
             plans = {}
             log.warning("Plans de vol VATSIM : %s", e)
-        rows = []
+        rows, gone = [], db.deleted_refs("session:")
         for se in sessions:
+            if str(se["id"]) in gone:
+                continue
             p = plans.get(se["id"], {})
             rows.append((se["id"], se["callsign"], se["start"], se["end"], p.get("dep"), p.get("arr"),
                          p.get("aircraft"), p.get("route"), p.get("altitude"), p.get("flight_rules"), "api"))
@@ -76,6 +80,8 @@ def record_position(p):
     logon = vatsim.to_epoch(p.get("logon_time")) or int(time.time())
     fp = p.get("flight_plan") or {}
     now = int(time.time())
+    if db.is_deleted(f"live:{logon}"):
+        return
     db.execute(
         "INSERT INTO live_sessions(logon, callsign, dep, arr, aircraft, route, altitude, first_seen, last_seen)"
         " VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(logon) DO UPDATE SET callsign=excluded.callsign,"

@@ -22,7 +22,7 @@ for f in sorted(glob.glob(os.path.join(H,'tr/extra*.tsv'))):
     for line in open(f,encoding='utf8'):
         line=line.rstrip('\n')
         if '\t' not in line or line.startswith('#'): continue
-        fr,en=line.split('\t',1); fr=norm(fr); en=en.strip()
+        fr,en=line.split('\t',1); fr=norm(fr.replace('\\n','\n')); en=en.strip().replace('\\n','\n')
         if en and en!='-' and (en!=fr or re.search(r'\{\d+\}',fr)):
             a=sorted(re.findall(r'\{\d+\}',fr)); b=sorted(re.findall(r'\{\d+\}',en))
             if a!=b: print('PH MISMATCH',f,fr,'|',en)

@@ -531,3 +531,33 @@ def badges(t, fl):
     ]
     return [{"id": i, "title": ti, "desc": de, "value": round(v, 1), "goal": g,
              "achieved": v >= g, "progress": min(1, v / g) if g else 1} for i, ti, de, v, g in defs]
+
+
+def delete(fid):
+    """Supprime un vol du carnet avec tout ce qui le compose (session VATSIM, trace, session du
+    simulateur, atterrissages, plan SimBrief, notes). Les éléments qui reviendraient à la
+    synchronisation (VATSIM, SimBrief) sont notés pour ne pas être réimportés."""
+    f = find(fid)
+    if not f:
+        return None
+    now = int(time.time())
+    gone = []
+    if f.get("session_id") is not None:
+        gone.append(f"session:{f['session_id']}")
+        db.execute("DELETE FROM sessions WHERE id=?", (f["session_id"],))
+    if f.get("live_logon") is not None:
+        gone.append(f"live:{f['live_logon']}")
+        db.execute("DELETE FROM track_points WHERE logon=?", (f["live_logon"],))
+        db.execute("DELETE FROM live_sessions WHERE logon=?", (f["live_logon"],))
+    if f.get("ofp_id"):
+        gone.append(f"ofp:{f['ofp_id']}")
+        db.execute("DELETE FROM ofps WHERE id=?", (f["ofp_id"],))
+    if f.get("sim_session") is not None:
+        sid = f["sim_session"]
+        db.execute("DELETE FROM landings WHERE session_id=?", (sid,))
+        db.execute("DELETE FROM sim_points WHERE session_id=?", (sid,))
+        db.execute("DELETE FROM sim_sessions WHERE id=?", (sid,))
+    for ref in gone:
+        db.execute("INSERT OR REPLACE INTO deleted(ref, ts) VALUES(?,?)", (ref, now))
+    db.execute("DELETE FROM overrides WHERE flight_id=?", (fid,))
+    return f

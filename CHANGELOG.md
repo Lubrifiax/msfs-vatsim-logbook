@@ -6,6 +6,15 @@ Each version below matches the `VERSION` file of the repository. The version you
 *Chaque version ci-dessous correspond au fichier `VERSION` du dépôt. La version installée est affichée dans
 **Réglages › Vérifier ma configuration › Version** : indique-la quand tu signales un problème.*
 
+## 1.7
+
+- Logbook: entries can now be deleted. Tick one or several flights (or the header box to select them
+  all) and press "Delete", or use "Delete this flight" in a flight's detail panel. Everything that
+  makes up the flight goes with it: VATSIM session, track, simulator session, landings, linked
+  SimBrief plan and notes. Deleted VATSIM sessions and SimBrief plans are remembered so the next
+  sync does not bring them back. A flight in progress cannot be deleted.
+- Deleting a SimBrief plan from its panel also stops it from being imported again.
+
 ## 1.6.2
 
 - PC bridge: fixed installer.ps1 failing to start ("Unexpected token -bit"). Typographic quotes in the

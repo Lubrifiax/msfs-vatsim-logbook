@@ -1039,3 +1039,12 @@ body.kneeboard .insts { border-radius: 0; }
 .fly-mapcard #fly-taxi-side { font-size: 13px; }
 .fly-mapcard #fly-taxi-side h3 { font-size: 14px; }
 #fly-zoom[hidden], #fly-map[hidden], .fly-taxi[hidden] { display: none !important; }
+
+/* journal : sélection et suppression */
+table.log th.cb, table.log td.cb { width: 34px; padding-right: 0; text-align: center; cursor: pointer; }
+table.log .cb input { width: 16px; height: 16px; margin: 0; cursor: pointer; accent-color: var(--accent); }
+table.log tr.sel td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.log-selbar { position: sticky; top: 8px; z-index: 5; display: flex; align-items: center; gap: 10px; margin: 0 0 10px;
+  padding: 8px 10px 8px 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel); box-shadow: var(--shadow); }
+.log-selbar span { flex: 1; font-weight: 600; }
+.log-selbar[hidden] { display: none; }

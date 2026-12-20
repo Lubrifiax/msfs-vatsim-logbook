@@ -13,6 +13,7 @@ No account, no cloud, no subscription: everything stays on your machine. The int
 **Logbook**
 - Imports your SimBrief plans and VATSIM history automatically. Offline flights are recorded by a small program on the gaming PC.
 - World map with your real flight tracks, filterable logbook, statistics, records and badges.
+- Delete one or several logbook entries; deleted VATSIM sessions and SimBrief plans are not imported again.
 - A score for every landing: touchdown rate, centreline, distance past the threshold, bounces, with a tip for next time.
 
 **Flight planning**

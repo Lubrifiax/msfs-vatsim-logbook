@@ -438,6 +438,40 @@ function distTitle(f) {
   return "Distance directe entre les deux aérodromes";
 }
 
+const logSel = new Set();
+function logSelBar() {
+  const bar = $("#log-selbar");
+  if (!bar) return;
+  const n = logSel.size;
+  bar.hidden = !n;
+  $("#log-selcount").textContent = `${n} vol${n > 1 ? "s" : ""} sélectionné${n > 1 ? "s" : ""}`;
+  const all = $("#log-all");
+  if (all) {
+    const boxes = $$("#log-table tbody .log-check");
+    const on = boxes.filter((b) => b.checked).length;
+    all.checked = boxes.length > 0 && on === boxes.length;
+    all.indeterminate = on > 0 && on < boxes.length;
+  }
+}
+async function deleteFlights(ids) {
+  if (!ids.length) return;
+  const one = ids.length === 1;
+  if (!confirm(one
+    ? "Supprimer définitivement ce vol du carnet ?\n\nLa trace, les atterrissages, le plan SimBrief associé et tes notes seront effacés. Il ne sera pas réimporté depuis VATSIM ou SimBrief."
+    : `Supprimer définitivement ces ${ids.length} vols du carnet ?\n\nLeurs traces, atterrissages, plans SimBrief associés et notes seront effacés. Ils ne seront pas réimportés depuis VATSIM ou SimBrief.`)) return false;
+  let r;
+  try {
+    r = await api("/api/flights/delete", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }),
+    });
+  } catch (e) { toast(e.message); return false; }
+  ids.forEach((id) => logSel.delete(id));
+  toast(r.deleted === 1 ? "Vol supprimé" : `${r.deleted} vols supprimés`
+    + (r.skipped ? ` · ${r.skipped} ignoré${r.skipped > 1 ? "s" : ""} (vol en cours)` : ""));
+  await loadAll();
+  return true;
+}
+
 function renderLog() {
   const q = $("#log-search").value.trim().toLowerCase();
   const year = $("#log-year").value;
@@ -458,6 +492,8 @@ function renderLog() {
   $("#log-count").textContent = `${list.length} ligne${list.length > 1 ? "s" : ""} · ${fmtNum(counted.reduce((a, f) => a + (f.duration_s || 0), 0) / 3600)} h de vol`;
   if (!list.length) {
     $("#log-table").innerHTML = `<div class="empty"><b>Aucun vol à afficher</b>${state.flights.length ? "Essaie d'élargir les filtres." : "Renseigne tes comptes dans Réglages ou importe des OFP SimBrief."}</div>`;
+    logSel.clear();
+    logSelBar();
     return;
   }
   const rows = list.map((f) => {
@@ -471,7 +507,8 @@ function renderLog() {
     if (f.status === "planned") tags.push('<span class="tag planned">Planifié</span>');
     if (f.status === "offline") tags.push('<span class="tag offline">Hors ligne</span>');
     if (f.hidden) tags.push('<span class="tag hidden">Masqué</span>');
-    return `<tr data-id="${esc(f.id)}" class="${f.counted ? "" : "dim"}">
+    return `<tr data-id="${esc(f.id)}" class="${f.counted ? "" : "dim"}${logSel.has(f.id) ? " sel" : ""}">
+      <td class="cb"><input type="checkbox" class="log-check" aria-label="Sélectionner" ${logSel.has(f.id) ? "checked" : ""} ${f.status === "inflight" ? "disabled" : ""}></td>
       <td>${fmtDate(f.date)}<br><small class="muted">${f.date ? new Date(f.date * 1000).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }) : ""}</small></td>
       <td class="mono hide-xs">${esc(f.callsign || "–")}</td>
       <td><div class="route-cell">
@@ -485,10 +522,42 @@ function renderLog() {
       <td class="hide-sm">${tags.join("")}</td>
     </tr>`;
   }).join("");
-  $("#log-table").innerHTML = `<table class="log"><thead><tr><th>Date</th><th class="hide-xs">Indicatif</th><th>Trajet</th><th>Avion</th>
+  $("#log-table").innerHTML = `<table class="log"><thead><tr><th class="cb"><input type="checkbox" id="log-all" aria-label="Tout sélectionner"></th><th>Date</th><th class="hide-xs">Indicatif</th><th>Trajet</th><th>Avion</th>
     <th class="num">Durée</th><th class="num hide-sm">Distance</th><th class="hide-sm">Sources</th></tr></thead><tbody>${rows}</tbody></table>`;
-  $$("#log-table tbody tr").forEach((tr) => tr.addEventListener("click", () => openFlight(tr.dataset.id)));
+  $$("#log-table tbody tr").forEach((tr) => tr.addEventListener("click", (e) => {
+    if (e.target.closest(".cb")) return;
+    openFlight(tr.dataset.id);
+  }));
+  $$("#log-table tbody .log-check").forEach((cb) => cb.addEventListener("change", () => {
+    const tr = cb.closest("tr");
+    if (cb.checked) logSel.add(tr.dataset.id); else logSel.delete(tr.dataset.id);
+    tr.classList.toggle("sel", cb.checked);
+    logSelBar();
+  }));
+  $$("#log-table tbody td.cb").forEach((td) => td.addEventListener("click", (e) => {
+    if (e.target.tagName !== "INPUT") { const cb = $("input", td); if (!cb.disabled) { cb.checked = !cb.checked; cb.dispatchEvent(new Event("change")); } }
+  }));
+  $("#log-all").addEventListener("change", (e) => {
+    $$("#log-table tbody .log-check").forEach((cb) => {
+      if (cb.disabled) return;
+      cb.checked = e.target.checked;
+      const tr = cb.closest("tr");
+      if (cb.checked) logSel.add(tr.dataset.id); else logSel.delete(tr.dataset.id);
+      tr.classList.toggle("sel", cb.checked);
+    });
+    logSelBar();
+  });
+  // la sélection ne garde que les vols encore affichés
+  const shown = new Set(list.map((f) => f.id));
+  [...logSel].forEach((id) => { if (!shown.has(id)) logSel.delete(id); });
+  logSelBar();
 }
+$("#log-seldel").addEventListener("click", () => deleteFlights([...logSel]));
+$("#log-selclear").addEventListener("click", () => {
+  logSel.clear();
+  $$("#log-table tbody .log-check").forEach((cb) => { cb.checked = false; cb.closest("tr").classList.remove("sel"); });
+  logSelBar();
+});
 ["#log-search", "#log-year", "#log-planned", "#log-hidden"].forEach((s) => $(s).addEventListener("input", renderLog));
 
 /* ---------- détail d'un vol */
@@ -550,7 +619,7 @@ async function openFlight(id) {
         <textarea id="d-notes" placeholder="Notes : météo, atterrissage, contrôleurs…">${esc(f.notes || "")}</textarea>
         <div style="display:flex;gap:10px;justify-content:space-between">
           <button class="btn primary" id="d-save">Enregistrer</button>
-          ${f.kind === "simbrief" ? '<button class="btn danger" id="d-del">Supprimer ce plan</button>' : ""}
+          ${f.status === "inflight" ? "" : `<button class="btn danger" id="d-del">${f.kind === "simbrief" ? "Supprimer ce plan" : "Supprimer ce vol"}</button>`}
         </div>
       </div>
     </div>`;
@@ -568,11 +637,8 @@ async function openFlight(id) {
   });
   const del = $("#d-del");
   if (del) del.addEventListener("click", async () => {
-    if (!confirm("Supprimer définitivement ce plan SimBrief de ton carnet ?")) return;
-    await api(`/api/ofps/${encodeURIComponent(f.ofp_id)}`, { method: "DELETE" });
-    toast("Plan supprimé");
     closeDrawer();
-    await loadAll();
+    await deleteFlights([f.id]);
   });
 
   setTimeout(() => drawDetail(f), 240); // après l'animation du panneau

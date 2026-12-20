@@ -179,8 +179,33 @@ def flight_update(fid: str, values: dict = Body(...)):
 def delete_ofp(oid: str):
     if not db.execute("DELETE FROM ofps WHERE id=?", (oid,)):
         raise HTTPException(404)
+    db.execute("INSERT OR REPLACE INTO deleted(ref, ts) VALUES(?,?)", (f"ofp:{oid}", int(time.time())))
     db.execute("DELETE FROM overrides WHERE flight_id=?", (f"o-{oid}",))
     return {"ok": True}
+
+
+@app.delete("/api/flights/{fid}")
+def flight_delete(fid: str):
+    f = flights.find(fid)
+    if not f:
+        raise HTTPException(404, "Vol introuvable")
+    if f["status"] == "inflight":
+        raise HTTPException(409, "Ce vol est en cours : attends l'atterrissage pour le supprimer.")
+    flights.delete(fid)
+    return {"ok": True}
+
+
+@app.post("/api/flights/delete")
+def flights_delete(values: dict = Body(...)):
+    done, skipped = 0, 0
+    for fid in values.get("ids") or []:
+        f = flights.find(str(fid))
+        if not f or f["status"] == "inflight":
+            skipped += 1
+            continue
+        flights.delete(f["id"])
+        done += 1
+    return {"deleted": done, "skipped": skipped}
 
 
 @app.get("/api/map")
