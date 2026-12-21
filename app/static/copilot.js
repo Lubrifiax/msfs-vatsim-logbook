@@ -232,7 +232,7 @@ async function copTick() {
     const s = await api("/api/status");
     cop.st = s.sim;
     const lp = s.live && s.live.online && s.live.position;
-    cop.vatArr = lp && lp.arr && /^[A-Z0-9]{3,4}$/i.test(lp.arr) ? lp.arr.toUpperCase() : "";
+    cop.vatArr = lp && lp.arr && /^[A-Z0-9-]{2,8}$/i.test(lp.arr) && lp.arr.toUpperCase() !== "ZZZZ" ? lp.arr.toUpperCase() : "";
   } catch { cop.st = null; }
   const dest = copDest();
   const di = $("#fly-dest input");

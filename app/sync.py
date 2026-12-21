@@ -78,13 +78,25 @@ async def sync_vatsim():
         log.warning("VATSIM : %s", e)
 
 
+def real_live_codes(callsign, fp):
+    """Départ / arrivée du plan VATSIM en direct, sans ZZZZ : remarques DEP/ DEST/, sinon le dernier
+    plan généré par le carnet pour cet indicatif (12 h)."""
+    dep, arr = fpl.real_codes(fp.get("departure"), fp.get("arrival"), fp.get("remarks"))
+    if not (dep and arr):
+        g = db.query("SELECT dep, arr FROM generated_fpl WHERE (upper(callsign)=? OR callsign='') AND ts>? ORDER BY ts DESC LIMIT 1",
+                     ((callsign or "").upper(), int(time.time()) - 12 * 3600))
+        if g and (not dep or g[0]["dep"] == dep) and (not arr or g[0]["arr"] == arr):
+            dep, arr = dep or g[0]["dep"], arr or g[0]["arr"]
+    return dep, arr
+
+
 def record_position(p):
     logon = vatsim.to_epoch(p.get("logon_time")) or int(time.time())
     fp = p.get("flight_plan") or {}
     now = int(time.time())
     if db.is_deleted(f"live:{logon}"):
         return
-    dep, arr = fpl.real_codes(fp.get("departure"), fp.get("arrival"), fp.get("remarks"))
+    dep, arr = real_live_codes(p.get("callsign"), fp)
     db.execute(
         "INSERT INTO live_sessions(logon, callsign, dep, arr, aircraft, route, altitude, first_seen, last_seen, remarks)"
         " VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(logon) DO UPDATE SET callsign=excluded.callsign,"
@@ -101,7 +113,7 @@ def record_position(p):
     STATUS["live"].update(online=True, callsign=p.get("callsign"), position={
         "lat": p.get("latitude"), "lon": p.get("longitude"), "alt": p.get("altitude"),
         "gs": p.get("groundspeed"), "hdg": p.get("heading"),
-        "dep": fp.get("departure"), "arr": fp.get("arrival"), "aircraft": fp.get("aircraft_short"),
+        "dep": dep, "arr": arr, "aircraft": fp.get("aircraft_short"),
     })
 
 

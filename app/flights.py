@@ -248,7 +248,7 @@ def build(include_hidden=False):
         start = f["date"] or 0
         cs = (f["callsign"] or "").upper()
         cand = [g for g in gen if start - 12 * 3600 <= g["ts"] <= start + 1800
-                and (not cs or g["callsign"] == cs)
+                and (not cs or not g["callsign"] or g["callsign"] == cs)
                 and (not f["dep"] or g["dep"] == f["dep"]) and (not f["arr"] or g["arr"] == f["arr"])]
         if cand:
             g = cand[-1]
